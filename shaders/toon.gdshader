@@ -5,6 +5,7 @@ render_mode cull_back, ambient_light_disabled;
 
 const int SURFACES = 24;
 uniform bool painted = false;
+uniform bool rim_light = false;
 uniform vec4 base_color : source_color = vec4(1.0);
 uniform int base_surface = 0;
 uniform vec4 looks[SURFACES];    // gloss, metal, glow, wear
@@ -104,8 +105,8 @@ void fragment() {
 	vec3 mirror = mix(vec3(0.13, 0.15, 0.21), sky_light.rgb * 1.15, smoothstep(0.0, 0.55, bounce.y));
 	mirror = mix(mirror, ground_light.rgb * 0.8, smoothstep(-0.05, -0.6, bounce.y));
 	float edge_on = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
-	// Models catch a little extra light on their outline, so that fighters stand out against dark streets.
-	float rim = painted ? smoothstep(0.35, 1.0, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * (world_normal.y * 0.4 + 0.6) : 0.0;
+	// Outlined models catch a little extra light on their outline, so that fighters stand out against dark streets.
+	float rim = rim_light ? smoothstep(0.35, 1.0, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * (world_normal.y * 0.4 + 0.6) : 0.0;
 	around += sky_light.rgb * (0.06 + rim * 0.55) * open * float(painted);
 	vec3 reflection = mirror * mix(vec3(0.05 + edge_on * 0.35), color * 1.3 + edge_on * 0.25, metalness) * shine * open;
 

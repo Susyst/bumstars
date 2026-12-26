@@ -319,15 +319,15 @@ def drone():
 # --- People in the stands. The game gives each their own shirt colour. ---
 
 def _spectator(cheering):
+    """Very simple, because there are over a thousand of them."""
     m = Model()
-    m.plate(rounded(0.5, 0.75, 0.17, 2), 0.3, "shirt", (0, 0.72, 0), bevel=0.05)
+    m.box((0.5, 0.75, 0.3), "shirt", (0, 0.72, 0), bevel=0.05)
     m.box((0.44, 0.42, 0.3), "navy", (0, 0.2, 0.04), bevel=0.05)
-    m.ball(0.17, "skin_tan", (0, 1.28, 0), 10, 1.1)
-    m.ball(0.185, "dark_brown", (0, 1.34, -0.045), 10)
+    m.ball(0.17, "skin_tan", (0, 1.28, 0), 6, 1.1)
+    m.ball(0.185, "dark_brown", (0, 1.34, -0.045), 6)
     for s in (-1, 1):
         end = (s * 0.42, 1.62, 0.05) if cheering else (s * 0.24, 0.52, 0.24)
-        m.rod((s * 0.26, 0.98, 0), end, 0.065, "shirt", 0.05, sides=6)
-        m.ball(0.07, "skin_tan", end, 6)
+        m.rod((s * 0.26, 0.98, 0), end, 0.065, "shirt", 0.055, sides=4)
     return m
 
 
