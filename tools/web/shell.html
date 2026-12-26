@@ -19,8 +19,10 @@ p { margin: 0 24px; max-width: 640px; line-height: 1.6; color: #171a2e; }
 [hidden] { display: none !important; }
 </style>
 $GODOT_HEAD_INCLUDE
+<noscript><style>#cover { display: none !important; }</style></noscript>
 </head>
 <body>
+<noscript><p style="position:relative;padding:40px;background:#fff">This is only a preview. Download the file, then open it in Chrome or Edge on a computer.</p></noscript>
 <canvas id="canvas" tabindex="0"></canvas>
 <div id="cover">
 	<h1>BUMSTARS</h1>
@@ -33,7 +35,12 @@ $GODOT_HEAD_INCLUDE
 <script>
 const config = $GODOT_CONFIG;
 const show = (id, visible) => { document.getElementById(id).hidden = !visible; };
+const isTouch = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 const fail = (message) => { show('cover', true); show('bar', false); document.getElementById('note').textContent = message; };
+if (isTouch) fail('Bumstars needs a computer with a mouse and keyboard. Phones and tablets are not supported yet.');
+if (typeof DecompressionStream === 'undefined') fail('This browser is too old for Bumstars. Update it, or use a current Chrome, Edge or Firefox.');
+// Without this, a crash or a lost graphics card would just look like a frozen picture.
+document.getElementById('canvas').addEventListener('webglcontextlost', () => fail('The graphics card stopped answering. Reload the page to play on.'));
 
 // The game starts on a click, because browsers only allow sound and mouse capture after one.
 document.getElementById('play').addEventListener('click', () => {
@@ -46,7 +53,7 @@ document.getElementById('play').addEventListener('click', () => {
 	show('bar', true);
 	new Engine(config).startGame({
 		onProgress: (done, total) => { document.getElementById('fill').style.width = total ? `${100 * done / total}%` : '50%'; },
-	}).then(() => show('cover', false), (error) => fail('Could not start: ' + (error.message || error)));
+	}).then(() => show('cover', false), (error) => fail('Could not start: ' + (error.message || error) + ' (please send this text back)'));
 });
 </script>
 </body>
