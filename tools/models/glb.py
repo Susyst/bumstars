@@ -41,11 +41,13 @@ class GlbWriter:
         self.doc["skins"].append({"joints": list(range(len(names))), "inverseBindMatrices": self._accessor(inverse, FLOAT, "MAT4")})
         self.doc["scenes"][0]["nodes"].append(parents.index(-1))
 
-    def mesh(self, name, positions, normals, triangles, color, shine, joints=None, weights=None) -> None:
+    def mesh(self, name, positions, normals, triangles, color, cavity, joints=None, weights=None) -> None:
         attributes = {
             "POSITION": self._accessor(positions.astype(np.float32), FLOAT, "VEC3", bounds=True),
             "NORMAL": self._accessor(normals.astype(np.float32), FLOAT, "VEC3"),
-            "TEXCOORD_0": self._accessor(shine.astype(np.float32), FLOAT, "VEC2"),
+            # The place at rest, so that textures stick to the body while it moves, and how hollow (0) or exposed (1) it is.
+            "TEXCOORD_0": self._accessor(positions[:, :2].astype(np.float32), FLOAT, "VEC2"),
+            "TEXCOORD_1": self._accessor(np.column_stack([positions[:, 2], cavity]).astype(np.float32), FLOAT, "VEC2"),
             "COLOR_0": self._accessor(color.astype(np.uint8), UBYTE, "VEC4", normalized=True),
         }
         node = {"name": name, "mesh": len(self.doc["meshes"])}

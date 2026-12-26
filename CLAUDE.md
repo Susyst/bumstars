@@ -11,7 +11,7 @@ Read this before changing code. The rules exist so the game stays easy to change
 - Pictures of an area while bots play: `godot --path . tools/screenshot.tscn -- <hub|arena|raid> <folder> <seconds>`
 - One-file browser build: `godot --headless --export-release Web build/web/index.html`, then
   `python3 tools/web/pack_offline.py build/web build/Bumstars.html`
-- Rebuild models: `python3 tools/models/build_things.py` and `build_fighters.py`. Sounds: `python3 tools/make_sounds.py`
+- Rebuild models: `python3 tools/models/build_things.py` and `build_fighters.py ANIMATION_FILE`. Grain texture: `make_textures.py`. Sounds: `python3 tools/make_sounds.py`
 
 ## Code rules
 
@@ -53,6 +53,8 @@ A bright futuristic city in a cartoon style, in the spirit of Smash Legends. Not
 
 - Every model is made by the recipes in `tools/models`. Don't add downloaded models.
 - Models carry their paint in the mesh, so one material (`Surfaces.painted()`) draws them all.
+- Each paint in `data/paints.json` names its surface (cloth, metal, skin...), which sets its shine, grain and wear.
+- Fighters look tough, not bubbly: angular faces, muscles, hard-edged armour. Use `gem`, `strut` and `block` for armour, `limb` and `ball` only for flesh.
 - Fighters stand out: strong silhouettes, dark outlines, saturated colours. Buildings stay pale and calm.
 
 ## Pitfalls

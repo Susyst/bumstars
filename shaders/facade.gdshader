@@ -2,13 +2,14 @@ shader_type spatial;
 // Walls of buildings, with windows drawn by the shader so that a whole skyline is one mesh.
 // COLOR is the wall paint, its alpha the window style. UV is metres along and up the wall, UV2.x a number per building.
 
-uniform vec4 shade_tint : source_color = vec4(0.52, 0.57, 0.78, 1.0);
+uniform vec4 shade_tint : source_color = vec4(0.42, 0.48, 0.70, 1.0);
 uniform vec4 glass_bright : source_color = vec4(0.62, 0.84, 0.97, 1.0);
 uniform vec4 glass_deep : source_color = vec4(0.24, 0.47, 0.72, 1.0);
 uniform vec4 lamp_light : source_color = vec4(1.0, 0.86, 0.55, 1.0);
 const float FLOOR_HEIGHT = 3.4;
 const float SHOP_HEIGHT = 4.4;
 varying float shine;
+varying float metalness;
 
 float hash(vec2 cell) {
 	return fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
@@ -50,6 +51,7 @@ void fragment() {
 	float faces_side = step(abs(normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz).y), 0.5);
 	ALBEDO = mix(wall, color, faces_side);
 	EMISSION = glass * window * lamp * 0.12 * faces_side;
+	metalness = 0.0;
 	shine = window * faces_side * 0.5;
 	ROUGHNESS = 0.8;
 	SPECULAR = 0.1;

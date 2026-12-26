@@ -5,6 +5,7 @@ from scipy.spatial.transform import Rotation
 from glb import GlbWriter
 from paints import painted
 
+FACE, EDGE = 0.5, 0.68   # how exposed the middle of a face and its softened edge are
 ROUND_CORNER = np.cos(np.radians(40))   # corners flatter than this count as part of a curve
 
 
@@ -16,20 +17,20 @@ class Model:
 
     def save(self, path):
         starts = np.cumsum([0] + [len(p[0]) for p in self.pieces])
-        paint = [painted(p[3], len(p[0]), p[4]) for p in self.pieces]
         writer = GlbWriter()
         writer.mesh(path.stem, np.concatenate([p[0] for p in self.pieces]), np.concatenate([p[1] for p in self.pieces]),
                     np.concatenate([p[2] + start for p, start in zip(self.pieces, starts)]),
-                    np.concatenate([c for c, _ in paint]), np.concatenate([s for _, s in paint]))
+                    np.concatenate([painted(p[3], len(p[0])) for p in self.pieces]), np.concatenate([p[4] for p in self.pieces]))
         writer.save(path)
         return f"{path.stem}: {sum(len(p[2]) for p in self.pieces)} triangles"
 
-    def _add(self, points, normals, triangles, paint, at, turn, outlined=True):
+    def _add(self, points, normals, triangles, paint, at, turn, cavity=0.5):
+        """cavity says how open the space around each point is: 0 deep in a hollow, 0.5 on a flat face, 1 on a sharp edge."""
         matrix = Rotation.from_euler("xyz", turn, degrees=True).as_matrix()
         points, normals, triangles = np.asarray(points, float) @ matrix.T + at, np.asarray(normals, float) @ matrix.T, np.asarray(triangles, int)
-        self.pieces.append((points, normals, triangles, paint, outlined))
+        self.pieces.append((points, normals, triangles, paint, np.broadcast_to(cavity, len(points))))
 
-    def plate(self, outline, thickness, paint, at=(0, 0, 0), turn=(0, 0, 0), bevel=0.01, outlined=True):
+    def plate(self, outline, thickness, paint, at=(0, 0, 0), turn=(0, 0, 0), bevel=0.01):
         """A flat shape cut from a sheet. outline lists x, y points anticlockwise, the thickness runs along z."""
         rim, rim_normals = _soften(np.asarray(outline, float), bevel)
         count, half = len(rim), thickness / 2
@@ -46,15 +47,15 @@ class Model:
                 triangles += [(a, c, b), (b, c, d)]
         for a, b, c in _fill(inner):
             triangles += [(a, b, c), (3 * count + a, 3 * count + c, 3 * count + b)]
-        self._add(points, normals, triangles, paint, at, turn, outlined)
+        self._add(points, normals, triangles, paint, at, turn, np.repeat([FACE, EDGE, EDGE, FACE], count))
 
-    def box(self, size, paint, at=(0, 0, 0), turn=(0, 0, 0), bevel=0.01, taper=0.0, outlined=True):
+    def box(self, size, paint, at=(0, 0, 0), turn=(0, 0, 0), bevel=0.01, taper=0.0):
         """taper narrows it towards its top."""
         x, y, z = np.asarray(size, float) / 2
         t = 1 - taper
-        self.plate([(-x, -y), (x, -y), (x * t, y), (-x * t, y)], z * 2, paint, at, turn, min(bevel, x * 0.45, y * 0.45, z * 0.45), outlined)
+        self.plate([(-x, -y), (x, -y), (x * t, y), (-x * t, y)], z * 2, paint, at, turn, min(bevel, x * 0.45, y * 0.45, z * 0.45))
 
-    def lathe(self, profile, paint, at=(0, 0, 0), turn=(0, 0, 0), sides=20, outlined=True):
+    def lathe(self, profile, paint, at=(0, 0, 0), turn=(0, 0, 0), sides=20):
         """Spins a list of (radius, height) points around the y axis. Bends sharper than a curve get a crisp edge."""
         profile = np.asarray(profile, float)
         steps = np.diff(profile, axis=0)
@@ -71,23 +72,24 @@ class Model:
             for k in range(sides):
                 a, b = i * sides + k, i * sides + (k + 1) % sides
                 triangles += [(a, a + sides, b), (b, a + sides, b + sides)]
-        self._add(points, normals, triangles, paint, at, turn, outlined)
+        cavity = [EDGE if 0 < i < len(flats) and flats[i - 1] @ flats[i] < ROUND_CORNER else FACE for i in range(len(profile))]
+        self._add(points, normals, triangles, paint, at, turn, np.repeat(cavity, sides))
 
-    def rod(self, a, b, radius, paint, end_radius=None, sides=16, bevel=0.01, outlined=True):
+    def rod(self, a, b, radius, paint, end_radius=None, sides=16, bevel=0.01):
         """A cylinder or cone from a to b with softened ends."""
         a, b = np.asarray(a, float), np.asarray(b, float)
         length, end = np.linalg.norm(b - a), radius if end_radius is None else end_radius
         k = min(bevel, radius * 0.4, max(end, 0.004) * 0.4, length * 0.3)
         spin = Rotation.align_vectors([(b - a) / length], [[0, 1, 0]])[0].as_euler("xyz", degrees=True)
-        self.lathe([(0, 0), (radius - k, 0), (radius, k), (end, length - k), (max(end - k, 0), length), (0, length)], paint, a, spin, sides, outlined)
+        self.lathe([(0, 0), (radius - k, 0), (radius, k), (end, length - k), (max(end - k, 0), length), (0, length)], paint, a, spin, sides)
 
-    def ball(self, radius, paint, at=(0, 0, 0), sides=18, squash=1.0, outlined=True):
+    def ball(self, radius, paint, at=(0, 0, 0), sides=18, squash=1.0):
         angles = np.linspace(-np.pi / 2, np.pi / 2, sides // 2 + 1)
-        self.lathe([(radius * np.cos(a), radius * squash * np.sin(a)) for a in angles], paint, at, sides=sides, outlined=outlined)
+        self.lathe([(radius * np.cos(a), radius * squash * np.sin(a)) for a in angles], paint, at, sides=sides)
 
     def merge(self, other, at=(0, 0, 0), turn=(0, 0, 0), scale=1.0):
-        for points, normals, triangles, paint, outlined in other.pieces:
-            self._add(points * scale, normals, triangles, paint, at, turn, outlined)
+        for points, normals, triangles, paint, cavity in other.pieces:
+            self._add(points * scale, normals, triangles, paint, at, turn, cavity)
 
 
 def circle(radius, sides=20, center=(0, 0)):

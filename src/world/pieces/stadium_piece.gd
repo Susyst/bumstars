@@ -113,5 +113,6 @@ func _add_crowd(model_name: String) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/crowd.gdshader")
+	material.set_shader_parameter("shirt_surface", Surfaces.surface("shirt"))
 	node.material_override = material
 	map.add_child(node)

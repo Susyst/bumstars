@@ -6,7 +6,10 @@ const PAINT_FILE := "res://data/paints.json"
 const TOON := preload("res://shaders/toon.gdshader")
 const OUTLINE := preload("res://shaders/outline.gdshader")
 const FACADE := preload("res://shaders/facade.gdshader")
-static var _paints := {}
+const GRAIN := preload("res://assets/surfaces/grain.png")
+## Which channel of the grain texture holds each kind of grain.
+const GRAIN_CHANNELS := {"weave": Vector4(1, 0, 0, 0), "scratches": Vector4(0, 1, 0, 0), "pores": Vector4(0, 0, 1, 0), "clouds": Vector4(0, 0, 0, 1)}
+static var _file := {}
 static var _made := {}
 
 ## The material for models: they carry their own paint, and get a dark outline.
@@ -15,6 +18,7 @@ static func painted() -> ShaderMaterial:
 		var material := _toon({"painted": true})
 		material.next_pass = ShaderMaterial.new()
 		(material.next_pass as ShaderMaterial).shader = OUTLINE
+		(material.next_pass as ShaderMaterial).set_shader_parameter("outlined", _each_surface(func(look: Dictionary) -> float: return look.outline))
 		return material)
 
 ## Like painted(), without the outline. For large scenery.
@@ -24,12 +28,12 @@ static func painted_scenery() -> ShaderMaterial:
 ## One flat paint, for shapes made in code.
 static func paint(paint_name: String) -> ShaderMaterial:
 	return _once(paint_name, func() -> ShaderMaterial:
-		return _toon({"base_color": color(paint_name), "gloss": _paint(paint_name).get("gloss", 0.0), "glow": _paint(paint_name).get("glow", 0.0)}))
+		return _toon({"base_color": color(paint_name), "base_surface": surface(paint_name)}))
 
 ## Paint with square tiles drawn on it.
 static func tiled(paint_name: String, tile_size: float, line_paint: String) -> ShaderMaterial:
 	return _once("%s/%s/%s" % [paint_name, tile_size, line_paint], func() -> ShaderMaterial:
-		return _toon({"base_color": color(paint_name), "tile_size": tile_size, "tile_color": color(line_paint), "tile_line": 0.05}))
+		return _toon({"base_color": color(paint_name), "base_surface": surface(paint_name), "tile_size": tile_size, "tile_color": color(line_paint), "tile_line": 0.05}))
 
 ## Walls with windows. See facade.gdshader for what the mesh must contain.
 static func facade() -> ShaderMaterial:
@@ -56,25 +60,33 @@ static func cover(model: Node, material: Material) -> void:
 static func color(paint_name: String) -> Color:
 	return Color(String(_paint(paint_name).color))
 
-## What a model's corners hold next to their colour: how glossy and how glowing the paint is.
-static func shine(paint_name: String) -> Vector2:
-	return Vector2(_paint(paint_name).get("gloss", 0.0), _paint(paint_name).get("glow", 0.0))
+## The number of what a paint is made of, such as cloth or metal. Models store it next to their colour.
+static func surface(paint_name: String) -> int:
+	return _read().surfaces.keys().find(_paint(paint_name).surface)
 
 static func is_known(paint_name: String) -> bool:
-	return _all_paints().has(paint_name)
+	return _read().paints.has(paint_name)
 
 static func _paint(paint_name: String) -> Dictionary:
 	assert(is_known(paint_name), "No such paint: " + paint_name)
-	return _all_paints().get(paint_name, {"color": "#ff00ff"})
+	return _read().paints.get(paint_name, {"color": "#ff00ff", "surface": "painted"})
 
-static func _all_paints() -> Dictionary:
-	if _paints.is_empty():
-		_paints = JSON.parse_string(FileAccess.get_file_as_string(PAINT_FILE)).paints
-	return _paints
+static func _read() -> Dictionary:
+	if _file.is_empty():
+		_file = JSON.parse_string(FileAccess.get_file_as_string(PAINT_FILE))
+	return _file
+
+## One value for every surface in the file, in the order the shaders expect.
+static func _each_surface(value: Callable) -> Array:
+	return _read().surfaces.values().map(value)
 
 static func _toon(settings: Dictionary) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = TOON
+	material.set_shader_parameter("grain", GRAIN)
+	material.set_shader_parameter("looks", _each_surface(func(look: Dictionary) -> Vector4: return Vector4(look.gloss, look.metal, look.get("glow", 0.0), look.wear)))
+	material.set_shader_parameter("grains", _each_surface(func(look: Dictionary) -> Vector4: return GRAIN_CHANNELS[look.grain]))
+	material.set_shader_parameter("grain_fit", _each_surface(func(look: Dictionary) -> Vector4: return Vector4(look.scale, look.bump, look.dirt, look.get("hollow", 1.0))))
 	for setting: String in settings:
 		material.set_shader_parameter(setting, settings[setting])
 	return material

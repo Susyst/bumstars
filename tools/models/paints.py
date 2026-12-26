@@ -4,13 +4,12 @@ from pathlib import Path
 
 import numpy as np
 
-PAINTS = json.loads((Path(__file__).parents[2] / "data/paints.json").read_text())["paints"]
+_FILE = json.loads((Path(__file__).parents[2] / "data/paints.json").read_text())
+PAINTS, SURFACES = _FILE["paints"], list(_FILE["surfaces"])
 
 
-def painted(name, count, outlined=True):
-    """Colour (red, green, blue, outline width) and shine (gloss, glow) for a number of corners."""
+def painted(name, count):
+    """For each corner: red, green, blue and the number of the surface."""
     paint = PAINTS[name]
     rgb = [int(paint["color"][i:i + 2], 16) for i in (1, 3, 5)]
-    color = np.tile(np.array(rgb + [255 if outlined else 0], np.uint8), (count, 1))
-    shine = np.tile(np.array([paint.get("gloss", 0.0), paint.get("glow", 0.0)], np.float32), (count, 1))
-    return color, shine
+    return np.tile(np.array(rgb + [SURFACES.index(paint["surface"])], np.uint8), (count, 1))

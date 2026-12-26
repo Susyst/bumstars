@@ -4,7 +4,6 @@ extends RefCounted
 
 var _surface := SurfaceTool.new()
 var _color := Color.WHITE
-var _shine := Vector2.ZERO
 
 func _init() -> void:
 	_surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -13,12 +12,14 @@ func _init() -> void:
 ## Everything added after this gets the named paint.
 func use_paint(paint_name: String) -> void:
 	_color = Surfaces.color(paint_name)
-	_shine = Surfaces.shine(paint_name)
+	_color.a8 = Surfaces.surface(paint_name)
 
 func triangle(a: Vector3, b: Vector3, c: Vector3) -> void:
 	for point: Vector3 in [a, b, c]:
 		_surface.set_color(_color)
-		_surface.set_uv(_shine)
+		# The same as in glb.py: the place at rest, and 0.5 for neither hollow nor exposed.
+		_surface.set_uv(Vector2(point.x, point.y))
+		_surface.set_uv2(Vector2(point.z, 0.5))
 		_surface.add_vertex(point)
 
 func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:

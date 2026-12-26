@@ -11,7 +11,7 @@ def lamp():
     m.rod((0, 0, 0), (0, 0.35, 0), 0.24, "dark_steel", 0.16)
     m.rod((0, 0.3, 0), (0, 5.2, 0), 0.075, "white", 0.06)
     m.box((0.14, 0.14, 1.5), "white", (0, 5.25, 0.55), (-6, 0, 0), 0.04)
-    m.box((0.2, 0.05, 0.9), "glow_warm", (0, 5.2, 0.8), (-6, 0, 0), 0.02, outlined=False)
+    m.box((0.2, 0.05, 0.9), "glow_warm", (0, 5.2, 0.8), (-6, 0, 0), 0.02)
     m.box((0.2, 0.5, 0.05), "orange", (0, 2.6, 0.09), bevel=0.015)
     return m
 
@@ -77,11 +77,11 @@ def vending_machine():
     m = Model()
     m.box((1.35, 2.3, 0.95), "red", (0, 1.15, 0), bevel=0.09)
     m.box((0.85, 1.5, 0.06), "ink", (-0.15, 1.35, 0.46), bevel=0.02)
-    m.box((0.78, 1.42, 0.05), "glow_warm", (-0.15, 1.35, 0.475), bevel=0.01, outlined=False)
+    m.box((0.78, 1.42, 0.05), "glow_warm", (-0.15, 1.35, 0.475), bevel=0.01)
     for row in range(3):
         for i in range(4):
             x, y = -0.43 + i * 0.185, 0.78 + row * 0.46
-            m.rod((x, y, 0.5), (x, y + 0.24, 0.5), 0.06, ("sky", "orange", "lime", "pink")[(i + row) % 4], outlined=False)
+            m.rod((x, y, 0.5), (x, y + 0.24, 0.5), 0.06, ("sky", "orange", "lime", "pink")[(i + row) % 4])
     m.box((0.2, 0.5, 0.05), "white", (0.47, 1.5, 0.47), bevel=0.02)
     m.box((0.8, 0.22, 0.05), "ink", (-0.1, 0.32, 0.47), bevel=0.02)
     m.box((1.35, 0.3, 0.1), "white", (0, 2.4, 0.4), bevel=0.04)
@@ -122,7 +122,7 @@ def cone():
     m = Model()
     m.box((0.56, 0.07, 0.56), "orange", (0, 0.035, 0), bevel=0.025)
     m.rod((0, 0.05, 0), (0, 0.8, 0), 0.2, "orange", 0.04)
-    m.rod((0, 0.32, 0), (0, 0.5, 0), 0.152, "white", 0.114, outlined=False)
+    m.rod((0, 0.32, 0), (0, 0.5, 0), 0.152, "white", 0.114)
     return m
 
 
@@ -133,7 +133,7 @@ def barrier():
     for i in range(5):
         m.plate([(-0.24, -0.16), (0.02, -0.16), (0.24, 0.16), (-0.02, 0.16)], 0.43, "orange", (-1.2 + i * 0.6, 0.95, 0), bevel=0.01)
     for x in (-1.3, 1.3):
-        m.ball(0.11, "glow_orange", (x, 1.32, 0), 12, outlined=False)
+        m.ball(0.11, "glow_orange", (x, 1.32, 0), 12)
     return m
 
 
@@ -172,7 +172,7 @@ def supply_crate():
     for turn in (0, 90, 180, 270):
         side = Model()
         side.box((0.62, 0.62, 0.06), "white", (0, 0.75, 0.68), bevel=0.025)
-        side.plate([(0.05, 0.24), (-0.17, -0.03), (-0.02, -0.03), (-0.07, -0.24), (0.17, 0.05), (0.02, 0.05)], 0.05, "glow_yellow", (0, 0.75, 0.71), bevel=0.01, outlined=False)
+        side.plate([(0.05, 0.24), (-0.17, -0.03), (-0.02, -0.03), (-0.07, -0.24), (0.17, 0.05), (0.02, 0.05)], 0.05, "glow_yellow", (0, 0.75, 0.71), bevel=0.01)
         m.merge(side, turn=(0, turn, 0))
     m.box((0.8, 0.08, 0.8), "white", (0, 1.44, 0), bevel=0.03)
     return m
@@ -189,7 +189,7 @@ def cargo_box():
 
 def power_core():
     m = Model()
-    m.lathe([(0, -0.42), (0.3, 0), (0, 0.42)], "glow_yellow", sides=6, outlined=True)
+    m.lathe([(0, -0.42), (0.3, 0), (0, 0.42)], "glow_yellow", sides=6)
     for turn in ((90, 0, 0), (90, 0, 60), (90, 0, -60)):
         ring = Model()
         ring.lathe([(0.44, -0.03), (0.5, 0), (0.44, 0.03), (0.4, 0), (0.44, -0.03)], "white", sides=24)
@@ -200,8 +200,8 @@ def power_core():
 def hero_pad():
     m = Model()
     m.lathe([(0, 0), (1.45, 0), (1.45, 0.2), (1.3, 0.32), (1.1, 0.32), (1.1, 0.4), (0, 0.4)], "white", sides=36)
-    m.lathe([(1.13, 0.325), (1.27, 0.325), (1.27, 0.35), (1.13, 0.35)], "glow_blue", sides=36, outlined=False)
-    m.lathe([(0, 0.4), (0.95, 0.4), (0.95, 0.415), (0, 0.415)], "dark_steel", sides=36, outlined=False)
+    m.lathe([(1.13, 0.325), (1.27, 0.325), (1.27, 0.35), (1.13, 0.35)], "glow_blue", sides=36)
+    m.lathe([(0, 0.4), (0.95, 0.4), (0.95, 0.415), (0, 0.415)], "dark_steel", sides=36)
     for turn in (0, 90, 180, 270):
         side = Model()
         side.box((0.5, 0.12, 0.12), "blue", (0, 0.12, 1.42), bevel=0.03)
@@ -220,11 +220,11 @@ def _hover_car(paint, trim):
     m.box((0.06, 0.42, 1.4), "glass_dark", (0.93, 1.47, 0), (0, 0, 40), 0.02)
     m.box((4.1, 0.12, 1.85), trim, (-0.05, 0.62, 0), bevel=0.04)
     for z in (-0.6, 0.6):
-        m.box((0.1, 0.14, 0.36), "glow_white", (2.15, 0.83, z), bevel=0.03, outlined=False)
-        m.box((0.1, 0.12, 0.42), "glow_red", (-2.26, 0.95, z), bevel=0.03, outlined=False)
+        m.box((0.1, 0.14, 0.36), "glow_white", (2.15, 0.83, z), bevel=0.03)
+        m.box((0.1, 0.12, 0.42), "glow_red", (-2.26, 0.95, z), bevel=0.03)
         for x in (-1.35, 1.35):
             m.rod((x, 0.28, z), (x, 0.5, z), 0.34, "dark_steel", 0.28)
-            m.rod((x, 0.25, z), (x, 0.3, z), 0.25, "glow_blue", outlined=False)
+            m.rod((x, 0.25, z), (x, 0.3, z), 0.25, "glow_blue")
     turned = Model()
     turned.merge(m, turn=(0, -90, 0))   # drives towards +z
     return turned
@@ -256,7 +256,7 @@ def antenna():
     m.rod((0, 0, 0), (0, 6.0, 0), 0.09, "light_grey", 0.04)
     for y, w in ((2.0, 1.4), (3.2, 1.0), (4.4, 0.7)):
         m.box((w, 0.08, 0.08), "light_grey", (0, y, 0), bevel=0.02)
-    m.ball(0.16, "glow_red", (0, 6.05, 0), 12, outlined=False)
+    m.ball(0.16, "glow_red", (0, 6.05, 0), 12)
     return m
 
 
@@ -286,7 +286,7 @@ def floodlight():
     m.box((3.4, 2.0, 0.35), "white", (0, 11.6, 0.2), (14, 0, 0), 0.08)
     for x in (-1.1, 0, 1.1):
         for y in (-0.45, 0.45):
-            m.box((0.9, 0.7, 0.1), "glow_warm", (x, 11.6 + y, 0.4 - y * 0.25), (14, 0, 0), 0.03, outlined=False)
+            m.box((0.9, 0.7, 0.1), "glow_warm", (x, 11.6 + y, 0.4 - y * 0.25), (14, 0, 0), 0.03)
     return m
 
 
@@ -309,7 +309,7 @@ def drone():
     m = Model()
     m.ball(0.34, "white", squash=0.8)
     m.rod((0, 0, 0.2), (0, 0, 0.36), 0.16, "ink")
-    m.ball(0.1, "glow_blue", (0, 0, 0.36), 10, outlined=False)
+    m.ball(0.1, "glow_blue", (0, 0, 0.36), 10)
     for x in (-0.6, 0.6):
         m.box((0.6, 0.06, 0.1), "light_grey", (x * 0.6, 0.12, 0), bevel=0.02)
         m.rod((x, 0.08, 0), (x, 0.2, 0), 0.26, "orange")
@@ -320,14 +320,14 @@ def drone():
 
 def _spectator(cheering):
     m = Model()
-    m.plate(rounded(0.5, 0.75, 0.17, 2), 0.3, "shirt", (0, 0.72, 0), bevel=0.05, outlined=False)
-    m.box((0.44, 0.42, 0.3), "navy", (0, 0.2, 0.04), bevel=0.05, outlined=False)
-    m.ball(0.17, "skin_tan", (0, 1.28, 0), 10, 1.1, outlined=False)
-    m.ball(0.185, "dark_brown", (0, 1.34, -0.045), 10, outlined=False)
+    m.plate(rounded(0.5, 0.75, 0.17, 2), 0.3, "shirt", (0, 0.72, 0), bevel=0.05)
+    m.box((0.44, 0.42, 0.3), "navy", (0, 0.2, 0.04), bevel=0.05)
+    m.ball(0.17, "skin_tan", (0, 1.28, 0), 10, 1.1)
+    m.ball(0.185, "dark_brown", (0, 1.34, -0.045), 10)
     for s in (-1, 1):
         end = (s * 0.42, 1.62, 0.05) if cheering else (s * 0.24, 0.52, 0.24)
-        m.rod((s * 0.26, 0.98, 0), end, 0.065, "shirt", 0.05, sides=6, outlined=False)
-        m.ball(0.07, "skin_tan", end, 6, outlined=False)
+        m.rod((s * 0.26, 0.98, 0), end, 0.065, "shirt", 0.05, sides=6)
+        m.ball(0.07, "skin_tan", end, 6)
     return m
 
 

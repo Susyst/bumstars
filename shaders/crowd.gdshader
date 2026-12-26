@@ -1,9 +1,11 @@
 shader_type spatial;
-// Spectators: painted like everything else, but shirts (marked by a glow of -1) take the colour of each instance. They bounce as they cheer.
+// Spectators: painted like everything else, but shirts (marked by their surface number, see data/paints.json) take the colour of each instance. They bounce as they cheer.
 
-uniform vec4 shade_tint : source_color = vec4(0.52, 0.57, 0.78, 1.0);
+uniform int shirt_surface;
+uniform vec4 shade_tint : source_color = vec4(0.42, 0.48, 0.70, 1.0);
 varying vec3 shirt;
 varying float shine;
+varying float metalness;
 
 void vertex() {
 	shirt = INSTANCE_CUSTOM.rgb;
@@ -13,10 +15,11 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = UV.y < -0.5 ? shirt : COLOR.rgb;
+	ALBEDO = int(COLOR.a * 255.0 + 0.5) == shirt_surface ? shirt : COLOR.rgb;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	shine = 0.0;
+	metalness = 0.0;
 }
 
 #include "res://shaders/toon_light.gdshaderinc"
