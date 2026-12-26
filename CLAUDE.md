@@ -11,6 +11,7 @@ Read this before changing code. The rules exist so the game stays easy to change
 - Pictures of an area while bots play: `godot --path . tools/screenshot.tscn -- <hub|arena|raid> <folder> <seconds>`
 - One-file browser build: `godot --headless --export-release Web build/web/index.html`, then
   `python3 tools/web/pack_offline.py build/web build/Bumstars.html`
+- Balance: `godot --headless --path . -s tools/balance.gd -- 10` plays ten bot matches and scores every character
 - Rebuild models: `python3 tools/models/build_things.py` and `build_fighters.py ANIMATION_FILE`. Grain texture: `make_textures.py`. Sounds: `python3 tools/make_sounds.py`
 
 ## Code rules
@@ -43,7 +44,7 @@ Online play will plug in as another controller, so fighters must only ever act o
 
 ## How to add things
 
-- **Hero:** a recipe class in `tools/models/characters.py`, a weapon and a fighter `.tres` in `data/`, and its id in `Roster.HERO_IDS`.
+- **Character** (players pick one at the start and keep it; there are no classes): a recipe class in `tools/models/characters.py`, a weapon and a fighter `.tres` in `data/`, and its id in `Roster.HERO_IDS`.
 - **Map:** a JSON file in `maps/`. Each piece names its `type`; the types are listed in `src/world/map_loader.gd`.
 - **Map piece:** a `MapPiece` subclass in `src/world/pieces`, added to that list.
 
@@ -54,11 +55,14 @@ A bright futuristic city in a cartoon style, in the spirit of Smash Legends. Not
 - Every model is made by the recipes in `tools/models`. Don't add downloaded models.
 - Models carry their paint in the mesh, so one material (`Surfaces.painted()`) draws them all.
 - Each paint in `data/paints.json` names its surface (cloth, metal, skin...), which sets its shine, grain and wear.
-- Fighters look tough, not bubbly: angular faces, muscles, hard-edged armour. Use `gem`, `strut` and `block` for armour, `limb` and `ball` only for flesh.
+- Fighters are smooth and clean, with clear human features (jaw, cheekbones, nose). No sharp facets, scratches, grime, creases or stray bumps, but no toy-like bubbles either: few, large, flowing shapes.
+- Eyes, brows and lips are drawings laid on the skin (`Head._patch`), so they always follow the face.
 - Fighters stand out: strong silhouettes, dark outlines, saturated colours. Buildings stay pale and calm.
 
 ## Pitfalls
 
+- Freezes: browsers prepare a material the first time it is drawn. `Rehearsal` shows everything once behind the loading screen, so add new effects to `Effects.EFFECTS`. Keep materials in a static variable, or they get prepared again.
+- `HitStop`-style time freezes were removed on purpose: players took them for lag.
 - The browser build uses the Compatibility renderer and has no Voxel Tools, so only desktop can dig into boulders.
 - Exported `PackedStringArray` fields in `.tres` files load empty in the browser build. Use `Array[String]`.
 - A `MultiMesh` needs `use_colors` as well as `use_custom_data`, or browsers get no custom data.
