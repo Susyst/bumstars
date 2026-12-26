@@ -21,6 +21,7 @@ var _air_blend := 0.0
 ## Every fighter flashes with a copy of this one. It is kept so that the graphics driver prepares it only once.
 static var _flash_look: StandardMaterial3D
 var _hurt: StandardMaterial3D
+var _head := ProudHead.new()
 
 static func create(data: FighterData) -> FighterVisual:
 	var visual := FighterVisual.new()
@@ -40,6 +41,7 @@ func _ready() -> void:
 		_flash_look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_flash_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_hurt = _flash_look.duplicate()
+	_skeleton().add_child(_head)
 	_load_animations()
 	_build_animation_tree()
 
@@ -64,6 +66,7 @@ func play_full_body(animation: String, duration: float) -> void:
 
 func play_death() -> void:
 	_tree.active = false
+	_head.active = false
 	_player.play(["death_b", "death_c"].pick_random(), 0.12, 1.5)
 
 ## Whirls the whole body around, for spinning attacks.
