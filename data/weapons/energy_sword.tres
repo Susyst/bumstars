@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://src/combat/melee_weapon.gd" id="2"]
 [ext_resource type="PackedScene" path="res://assets/weapons/energy_sword.glb" id="3"]
 [ext_resource type="PackedScene" path="res://assets/weapons/hard_shield.glb" id="4"]
+[ext_resource type="Script" path="res://src/combat/supers/ground_slam.gd" id="9"]
 
 [resource]
 script = ExtResource("1")
@@ -20,3 +21,7 @@ windup = 0.2
 reach = 3.3
 arc_degrees = 110.0
 preferred_range = 2.8
+super_script = ExtResource("9")
+super_name = "Ground slam"
+wielder_health = 260.0
+wielder_speed = 6.8

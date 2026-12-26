@@ -15,4 +15,4 @@ func _perform() -> void:
 	wielder.arena.effects.warning_ring(target, RADIUS, DELAY, wielder.accent)
 	if await _still_alive_after(DELAY):
 		wielder.arena.effects.play("lightning01", target, 1.3, 2.5)
-		wielder.arena.explode(target, RADIUS, DAMAGE * wielder.damage_multiplier(), wielder, 8.0)
+		wielder.arena.explode(target, RADIUS, super_damage(DAMAGE), wielder, 8.0)

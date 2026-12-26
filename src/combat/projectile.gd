@@ -1,6 +1,6 @@
 class_name Projectile
 extends Node3D
-## A bolt or ball of energy. Moves in a straight line (plus gravity) and hits the first thing in its way.
+## An arrow in flight. Falls with its own gravity and hits the first thing in its way.
 
 const LIFETIME := 2.5
 var data: WeaponData
@@ -37,10 +37,11 @@ func _physics_process(delta: float) -> void:
 		_impact(found.position, found.collider)
 	else:
 		global_position = next
+		look_at(next + velocity, Vector3.UP if absf(velocity.normalized().y) < 0.99 else Vector3.RIGHT)
 
 func _impact(point: Vector3, collider: Object) -> void:
 	var arena := shooter.arena
-	var damage := data.damage * shooter.damage_multiplier()
+	var damage := shooter.roll_damage(data.damage)
 	if data.splash_radius > 0.0:
 		arena.explode(point, data.splash_radius, damage, shooter, data.knockback)
 	else:

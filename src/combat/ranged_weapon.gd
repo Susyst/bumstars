@@ -1,6 +1,6 @@
 class_name RangedWeapon
 extends Weapon
-## Any gun. Fires a projectile at the wielder's aim point.
+## Any bow. Shoots a projectile at the wielder's aim point.
 
 func _strike() -> void:
 	fire(wielder.aim_direction())

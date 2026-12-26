@@ -22,18 +22,36 @@ var _air_blend := 0.0
 static var _flash_look: StandardMaterial3D
 var _hurt: StandardMaterial3D
 var _head := ProudHead.new()
+var _pose: WeaponPose
 
 static func create(data: FighterData) -> FighterVisual:
 	var visual := FighterVisual.new()
-	visual._model = data.model.instantiate()
+	visual._model = _dressed(data.look) if data.look else data.model.instantiate()
 	visual._stance = data.weapon.stance
 	visual._run = data.weapon.run
 	Surfaces.dress(visual._model)
 	visual.scale = Vector3.ONE * data.model_scale
 	visual.add_child(visual._model)
+	if data.weapon.pose:
+		visual._pose = data.weapon.pose.new()
+		visual._pose.data = data.weapon
 	visual._hold(data.weapon.prop, data.weapon.hand)
 	visual._hold(data.weapon.off_hand_prop, "l")
 	return visual
+
+## A person: an outfit with a face and hair on its head bone, all in the colours of their look.
+static func _dressed(look: Look) -> Node3D:
+	var body: Node3D = Roster.part("outfit_" + look.outfit).instantiate()
+	Dye.apply(body, look, look.dyes())
+	var neck := BoneAttachment3D.new()
+	neck.bone_name = ProudHead.HEAD
+	body.find_child("Skeleton3D", true, false).add_child(neck)
+	for part: String in ["face_" + look.face, "hair_" + look.hair]:
+		var piece: Node3D = Roster.part(part).instantiate()
+		Dye.apply(piece, look, {})
+		neck.add_child(piece)
+	body.scale = look.proportions()
+	return body
 
 func _ready() -> void:
 	if _flash_look == null:
@@ -42,6 +60,8 @@ func _ready() -> void:
 		_flash_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_hurt = _flash_look.duplicate()
 	_skeleton().add_child(_head)
+	if _pose:
+		_skeleton().add_child(_pose)
 	_load_animations()
 	_build_animation_tree()
 
@@ -58,7 +78,14 @@ func update_motion(direction: Vector3, speed: float, on_floor: bool, delta: floa
 	_tree.set("parameters/move/blend_position", speed / scale.x)
 	_tree.set("parameters/air/blend_amount", _air_blend)
 
+## Points the weapon up or down, if it can.
+func aim(direction: Vector3) -> void:
+	if _pose:
+		_pose.pitch = asin(clampf(direction.y, -1.0, 1.0))
+
 func play_attack(animation: String, duration: float) -> void:
+	if _pose:
+		_pose.attack(duration)
 	_fire("attack", animation, duration)
 
 func play_full_body(animation: String, duration: float) -> void:
@@ -66,6 +93,8 @@ func play_full_body(animation: String, duration: float) -> void:
 
 func play_death() -> void:
 	_tree.active = false
+	if _pose:
+		_pose.active = false
 	_head.active = false
 	_player.play(["death_b", "death_c"].pick_random(), 0.12, 1.5)
 

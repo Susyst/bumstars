@@ -30,7 +30,8 @@ func take_hit(hit: Hit) -> void:
 func _break() -> void:
 	_effects().shatter(global_position, "blue", 12)
 	_effects().sound("boom", global_position, -12.0)
-	PowerCube.drop.call_deferred(_arena(), global_position)
+	for i in _arena().cubes_per_crate:
+		PowerCube.drop.call_deferred(_arena(), global_position + (Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 3.0) if i > 0 else Vector3.ZERO))
 	remove_from_group(GROUP)
 	queue_free()
 

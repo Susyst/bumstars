@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/data/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/combat/ranged_weapon.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/weapons/robot_bow.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/weapons/robot_arrow.glb" id="4"]
+[ext_resource type="Script" path="res://src/fighters/bow_pose.gd" id="5"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Robot bow"
+behaviour = ExtResource("2")
+prop = ExtResource("3")
+hand = "l"
+stance = "idle_subtle"
+pose = ExtResource("5")
+animations = Array[String](["rifle_fire"])
+projectile = ExtResource("4")
+damage = 9.0
+knockback = 1.0
+seconds_per_attack = 1.5
+windup = 0.55
+projectile_speed = 26.0
+gravity = 1.0
+preferred_range = 12.0

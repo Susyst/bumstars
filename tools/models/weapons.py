@@ -1,6 +1,6 @@
 """The recipe for each weapon and projectile.
 
-Swords and hammers stand on +y with their edge towards +x. Guns point along +x with their top towards +y.
+Swords and hammers stand on +y with their edge towards +x. Bows shoot along +x and stand along y.
 The origin is the middle of the fist.
 """
 from kit import Model, circle, rounded
@@ -70,73 +70,111 @@ def shock_baton():
     return m
 
 
-def pulse_rifle():
+def _limbs(m, points, paint, thick=0.045):
+    """Both arms of a bow: points run from the grip to the top tip as (x, y, width), and the lower arm mirrors them."""
+    for flip in (1, -1):
+        front = [(x + wide / 2, y * flip) for x, y, wide in points]
+        back = [(x - wide / 2, y * flip) for x, y, wide in points]
+        outline = front + back[::-1]
+        m.plate(outline if flip > 0 else outline[::-1], thick, paint, bevel=0.012)
+
+
+def _bow(shape, limb, trim, light, grip="rubber", size=1.0):
+    """Bows shoot along +x. The string is drawn by the game, between the tips in BowPose."""
     m = Model()
-    m.box((0.055, 0.15, 0.05), "rubber", (0, -0.02, 0), (0, 0, -12), 0.012)
-    m.plate([(-0.16, 0.05), (0.32, 0.05), (0.36, 0.1), (0.34, 0.17), (-0.02, 0.19), (-0.16, 0.15)], 0.085, "white", bevel=0.018)
-    m.plate([(-0.42, -0.03), (-0.34, -0.05), (-0.15, 0.055), (-0.15, 0.145), (-0.42, 0.135)], 0.06, "navy", bevel=0.014)
-    m.box((0.035, 0.2, 0.066), "lime", (-0.43, 0.045, 0), bevel=0.012)
-    m.box((0.24, 0.06, 0.07), "navy", (0.44, 0.115, 0), bevel=0.014)
-    m.rod((0.5, 0.115, 0), (0.72, 0.115, 0), 0.02, "dark_steel")
-    m.rod((0.68, 0.115, 0), (0.76, 0.115, 0), 0.034, "lime")
-    m.box((0.2, 0.022, 0.092), "glow_blue", (0.16, 0.115, 0), bevel=0.008)
-    m.box((0.06, 0.15, 0.052), "lime", (0.15, -0.02, 0), (0, 0, 10), 0.012)
-    m.box((0.18, 0.035, 0.03), "dark_steel", (0.08, 0.205, 0), bevel=0.01)
-    m.box((0.02, 0.05, 0.05), "glow_blue", (0.17, 0.235, 0), bevel=0.006)
+    m.rod((0, -0.1, 0), (0, 0.1, 0), 0.024, grip)
+    _limbs(m, [(x * size, y * size, w * size) for x, y, w in shape], limb)
+    for side in (1, -1):
+        x, y, _ = shape[0]
+        m.box((0.085 * size, 0.07, 0.07), trim, (x * size, side * (y * size + 0.02), 0), bevel=0.014)
+        tx, ty, _ = shape[-1]
+        m.box((0.05, 0.06, 0.055), trim, (tx * size, side * ty * size, 0), bevel=0.012)
+        mx, my, mw = shape[2]
+        m.box((mw * size * 0.5, 0.16 * size, 0.056), light, (mx * size, side * my * size, 0), (0, 0, side * 18), 0.01)
     return m
 
 
-def plasma_launcher():
-    m = Model()
-    m.box((0.055, 0.16, 0.055), "rubber", (0, -0.02, 0), (0, 0, -12), 0.012)
-    m.rod((-0.3, 0.14, 0), (0.24, 0.14, 0), 0.085, "white")
-    m.rod((-0.36, 0.14, 0), (-0.27, 0.14, 0), 0.07, "orange", 0.095)
-    m.rod((0.2, 0.14, 0), (0.36, 0.14, 0), 0.07, "glow_yellow")
-    for x in (0.22, 0.28, 0.34):
-        m.rod((x, 0.14, 0), (x + 0.022, 0.14, 0), 0.092, "orange")
-    m.rod((0.36, 0.14, 0), (0.52, 0.14, 0), 0.085, "white", 0.125)
-    m.rod((0.505, 0.14, 0), (0.53, 0.14, 0), 0.1, "ink")
-    m.rod((0.515, 0.14, 0), (0.536, 0.14, 0), 0.065, "glow_yellow")
-    m.rod((-0.12, 0.27, 0), (0.1, 0.27, 0), 0.05, "teal")
-    m.rod((-0.06, 0.27, 0), (0.04, 0.27, 0), 0.053, "glow_yellow")
-    m.box((0.05, 0.13, 0.05), "rubber", (0.24, 0.0, 0), bevel=0.012)
+RECURVE = [(0.02, 0.1, 0.07), (0.06, 0.24, 0.085), (0.02, 0.42, 0.075), (-0.1, 0.58, 0.055), (-0.13, 0.66, 0.04)]
+
+
+def swift_bow():
+    return _bow(RECURVE, "white", "lime", "glow_blue", size=0.9)
+
+
+def long_bow():
+    m = _bow(RECURVE, "navy", "gold", "glow_purple", "brown", 1.2)
+    for side in (1, -1):
+        m.plate([(0.1, side * 0.2), (0.2, side * 0.34), (0.09, side * 0.36)][::side], 0.03, "gold", bevel=0.008)
     return m
 
 
-def sidearm():
-    m = Model()
-    m.box((0.05, 0.14, 0.045), "rubber", (0, -0.02, 0), (0, 0, -12), 0.01)
-    m.plate([(-0.07, 0.04), (0.2, 0.04), (0.27, 0.075), (0.27, 0.12), (-0.07, 0.13)], 0.06, "light_grey", bevel=0.014)
-    m.box((0.13, 0.022, 0.066), "glow_pink", (0.1, 0.085, 0), bevel=0.006)
-    m.rod((0.26, 0.095, 0), (0.31, 0.095, 0), 0.02, "purple")
+def blast_bow():
+    m = _bow([(x * 1.0, y, w * 1.55) for x, y, w in RECURVE], "orange", "dark_steel", "glow_yellow", size=1.0)
+    m.rod((0.02, 0.11, 0), (0.16, 0.11, 0), 0.03, "teal")
+    m.rod((0.02, -0.11, 0), (0.16, -0.11, 0), 0.03, "teal")
     return m
 
 
-def _bolt(paint):
-    """A laser bolt flying along -z."""
+def robot_bow():
+    return _bow(RECURVE, "dark_steel", "red", "glow_red", size=0.95)
+
+
+def ion_spear():
     m = Model()
-    m.rod((0, 0, -0.42), (0, 0, 0.42), 0.02, paint, 0.055)
-    m.rod((0, 0, -0.44), (0, 0, 0.2), 0.03, "glow_white", 0.02)
+    m.rod((0, -0.75, 0), (0, 0.85, 0), 0.024, "navy")
+    m.rod((0, -0.18, 0), (0, 0.18, 0), 0.031, "rubber")
+    m.rod((0, -0.8, 0), (0, -0.74, 0), 0.04, "gold")
+    m.rod((0, 0.8, 0), (0, 0.92, 0), 0.045, "gold", 0.03)
+    m.plate([(-0.05, 0.9), (0.05, 0.9), (0.13, 1.05), (0.0, 1.42), (-0.13, 1.05)], 0.04, "white", bevel=0.014)
+    m.plate([(-0.025, 0.96), (0.025, 0.96), (0.06, 1.06), (0.0, 1.3), (-0.06, 1.06)], 0.055, "glow_blue", bevel=0.01)
+    for side in (1, -1):
+        m.plate([(side * 0.04, 0.88), (side * 0.2, 1.0), (side * 0.17, 0.86)][::side], 0.03, "gold", bevel=0.008)
     return m
 
 
-def bolt():
-    return _bolt("glow_blue")
-
-
-def bolt_red():
-    return _bolt("glow_red")
-
-
-def plasma_ball():
+def great_axe():
     m = Model()
-    m.ball(0.17, "glow_yellow")
-    m.ball(0.1, "glow_white", (0, 0, -0.1))
-    for turn in ((90, 0, 0), (40, 30, 0), (120, 70, 0)):
-        ring = Model()
-        ring.lathe([(0.2, -0.018), (0.23, 0), (0.2, 0.018), (0.2, -0.018)], "glow_orange")
-        m.merge(ring, turn=turn)
+    m.rod((0, -0.45, 0), (0, 1.05, 0), 0.028, "brown")
+    m.rod((0, -0.5, 0), (0, -0.44, 0), 0.045, "gold")
+    m.rod((0, 0.72, 0), (0, 1.12, 0), 0.046, "dark_steel")
+    blade = [(0.03, 0.78), (0.2, 0.72), (0.38, 0.55), (0.46, 0.9), (0.38, 1.25), (0.2, 1.08), (0.03, 1.02)]
+    m.plate(blade, 0.055, "red", bevel=0.018)
+    m.plate([(0.36, 0.55), (0.42, 0.5), (0.54, 0.9), (0.42, 1.3), (0.36, 1.25), (0.43, 0.9)], 0.03, "light_grey", bevel=0.01)
+    m.plate([(-0.03, 0.98), (-0.24, 1.02), (-0.03, 0.82)], 0.05, "light_grey", bevel=0.012)
+    m.box((0.1, 0.1, 0.075), "glow_orange", (0.17, 0.9, 0), (0, 0, 45), 0.014)
     return m
 
 
-WEAPONS = {f.__name__: f for f in (energy_sword, hard_shield, rocket_hammer, wrecking_hammer, shock_baton, pulse_rifle, plasma_launcher, sidearm, bolt, bolt_red, plasma_ball)}
+def _arrow(shaft, light, feather, length=0.8):
+    """An arrow flying along -z."""
+    m = Model()
+    m.rod((0, 0, -length / 2), (0, 0, length / 2), 0.014, shaft)
+    m.rod((0, 0, -length / 2 - 0.15), (0, 0, -length / 2), 0.004, light, 0.042)
+    for turn in (0, 120, 240):
+        fin = Model()
+        fin.box((0.008, 0.07, 0.17), feather, (0, 0.045, length / 2 - 0.1), bevel=0.003)
+        m.merge(fin, turn=(0, 0, turn))
+    return m
+
+
+def arrow():
+    return _arrow("white", "glow_blue", "lime")
+
+
+def heavy_arrow():
+    return _arrow("navy", "glow_purple", "gold", 0.95)
+
+
+def robot_arrow():
+    return _arrow("dark_steel", "glow_red", "red")
+
+
+def blast_arrow():
+    m = _arrow("dark_steel", "glow_orange", "orange", 0.75)
+    m.ball(0.09, "glow_yellow", (0, 0, -0.38))
+    m.lathe([(0.09, -0.02), (0.115, 0), (0.09, 0.02), (0.09, -0.02)], "teal")
+    return m
+
+
+WEAPONS = {f.__name__: f for f in (energy_sword, hard_shield, rocket_hammer, wrecking_hammer, shock_baton, ion_spear, great_axe,
+                                  swift_bow, long_bow, blast_bow, robot_bow, arrow, heavy_arrow, blast_arrow, robot_arrow)}

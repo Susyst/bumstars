@@ -1,0 +1,8 @@
+{
+	"about": "Every number that gear, skills, power cubes and match twists can change. All are shares (0.1 is 10%) unless whole is true.",
+	"damage": {"label": "Damage"}, "health": {"label": "Health"}, "armor": {"label": "Armor"}, "speed": {"label": "Move speed"},
+	"crit": {"label": "Critical chance"}, "life_steal": {"label": "Life steal"}, "attack_speed": {"label": "Attack speed"},
+	"super_charge": {"label": "Super charge"}, "super_damage": {"label": "Super damage"}, "dodge": {"label": "Dodge recovery"},
+	"regen": {"label": "Healing per second"}, "cube_power": {"label": "Power cube strength"}, "luck": {"label": "Loot luck"}, "xp": {"label": "XP gained"},
+	"extra_jumps": {"label": "extra jump", "whole": true}, "second_wind": {"label": "second wind", "whole": true}
+}

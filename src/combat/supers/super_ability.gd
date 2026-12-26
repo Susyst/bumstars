@@ -16,7 +16,7 @@ func add_charge(amount: float) -> void:
 	charge = minf(charge + amount, FULL)
 
 func tick(delta: float) -> void:
-	add_charge(wielder.data.super_charge_per_second * delta)
+	add_charge(wielder.data.super_charge_per_second * wielder.stats.factor("super_charge") * delta)
 
 func try_use() -> void:
 	if not is_ready():
@@ -24,6 +24,10 @@ func try_use() -> void:
 	charge = 0.0
 	wielder.arena.effects.sound("super", wielder.global_position)
 	_perform()
+
+## Supers grow with everything that makes normal hits stronger, and with their own bonus.
+func super_damage(base: float) -> float:
+	return base * wielder.damage_multiplier() * wielder.stats.factor("super_damage")
 
 func _perform() -> void:
 	pass

@@ -187,13 +187,72 @@ def cargo_box():
     return m
 
 
-def power_core():
+def _core(light, sides, rings):
+    """A floating power core. Each kind has its own number of sides and rings, so colour isn't the only difference."""
     m = Model()
-    m.lathe([(0, -0.42), (0.3, 0), (0, 0.42)], "glow_yellow", sides=6)
-    for turn in ((90, 0, 0), (90, 0, 60), (90, 0, -60)):
+    m.lathe([(0, -0.46), (0.34, 0), (0, 0.46)], light, sides=sides)
+    for turn in rings:
         ring = Model()
-        ring.lathe([(0.44, -0.03), (0.5, 0), (0.44, 0.03), (0.4, 0), (0.44, -0.03)], "white", sides=24)
+        ring.lathe([(0.48, -0.04), (0.56, 0), (0.48, 0.04), (0.43, 0), (0.48, -0.04)], "white", sides=24)
         m.merge(ring, turn=turn)
+    return m
+
+
+def core_power():
+    return _core("glow_yellow", 6, ((90, 0, 0), (90, 0, 60), (90, 0, -60)))
+
+
+def core_vital():
+    m = _core("glow_green", 16, ())
+    for size in ((0.95, 0.26, 0.2), (0.26, 0.95, 0.2)):
+        m.box(size, "white", (0, 0, 0), bevel=0.04)
+    return m
+
+
+def core_swift():
+    return _core("glow_blue", 3, ((0, 0, 0), (0, 0, 25)))
+
+
+def core_surge():
+    return _core("glow_purple", 4, ((90, 0, 0),))
+
+
+def loot_box():
+    m = Model()
+    m.box((0.95, 0.5, 0.65), "navy", (0, 0.27, 0), bevel=0.07)
+    m.box((1.0, 0.24, 0.7), "white", (0, 0.62, 0), bevel=0.09)
+    for x in (-0.3, 0.3):
+        m.box((0.12, 0.78, 0.74), "orange", (x, 0.38, 0), bevel=0.03)
+    m.box((0.2, 0.2, 0.08), "glow_yellow", (0, 0.5, 0.36), bevel=0.03)
+    return m
+
+
+def workbench():
+    m = Model()
+    m.box((3.0, 0.2, 1.3), "orange", (0, 1.0, 0), bevel=0.05)
+    for x in (-1.2, 1.2):
+        m.box((0.35, 0.95, 1.1), "navy", (x, 0.47, 0), bevel=0.05)
+    m.box((2.8, 1.3, 0.12), "white", (0, 1.8, -0.55), bevel=0.05)
+    m.box((2.4, 0.9, 0.06), "dark_steel", (0, 1.8, -0.47), bevel=0.02)
+    for x, tall in ((-0.8, 0.6), (-0.4, 0.45), (0.0, 0.6), (0.4, 0.4)):
+        m.box((0.1, tall, 0.08), "steel", (x, 1.8, -0.4), bevel=0.02)
+        m.box((0.24, 0.14, 0.1), "red", (x, 1.8 + tall / 2, -0.4), bevel=0.02)
+    m.box((0.6, 0.35, 0.5), "steel", (0.85, 1.27, 0.1), bevel=0.06)
+    m.box((0.3, 0.06, 0.3), "glow_orange", (0.85, 1.46, 0.1), bevel=0.02)
+    m.lathe([(0, 1.1), (0.16, 1.1), (0.16, 1.45), (0, 1.45)], "teal", sides=14)
+    return m
+
+
+def skill_console():
+    m = Model()
+    m.lathe([(0, 0), (1.3, 0), (1.3, 0.18), (1.15, 0.3), (0, 0.3)], "white", sides=32)
+    m.lathe([(1.0, 0.3), (1.12, 0.3), (1.12, 0.33), (1.0, 0.33)], "glow_purple", sides=32)
+    m.lathe([(0, 0.3), (0.45, 0.3), (0.3, 0.7), (0.3, 1.0), (0.62, 1.25), (0.62, 1.35), (0, 1.35)], "navy", sides=24)
+    m.lathe([(0, 1.7), (0.42, 2.2), (0, 2.7)], "glow_purple", sides=5)
+    for turn in ((90, 0, 20), (90, 0, -35)):
+        ring = Model()
+        ring.lathe([(0.72, -0.04), (0.8, 0), (0.72, 0.04), (0.68, 0), (0.72, -0.04)], "yellow", sides=32)
+        m.merge(ring, at=(0, 2.2, 0), turn=turn)
     return m
 
 
@@ -341,5 +400,5 @@ def spectator_cheering():
 
 PROPS = {f.__name__: f for f in (
     lamp, bench, tree, planter_tree, bush, planter, vending_machine, food_stall, hydrant, cone, barrier, container, screen_wall,
-    supply_crate, cargo_box, power_core, hero_pad, hover_car_red, hover_car_yellow, hover_car_blue, wrecked_car,
+    supply_crate, cargo_box, core_power, core_vital, core_swift, core_surge, loot_box, workbench, skill_console, hero_pad, hover_car_red, hover_car_yellow, hover_car_blue, wrecked_car,
     antenna, air_unit, water_tank, floodlight, gate, drone, spectator_calm, spectator_cheering)}

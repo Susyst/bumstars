@@ -17,7 +17,7 @@ func _strike() -> void:
 			continue
 		var push := (to_target.normalized() if to_target.length() > 0.01 else flat_forward) * data.knockback
 		var point := center + forward * minf(data.reach * 0.75, maxf(to_target.length() - 0.4, 0.5))
-		target.take_hit(Hit.new(data.damage * wielder.damage_multiplier(), wielder, point, push))
+		target.take_hit(Hit.new(wielder.roll_damage(data.damage), wielder, point, push))
 		landed = true
 	if landed:
 		arena.effects.play("parts_hit01", center + forward * 1.6, 0.5, 1.5)

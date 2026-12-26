@@ -11,4 +11,4 @@ func _perform() -> void:
 	used.emit("two_handed_overhead_slam", WINDUP * 1.9)
 	wielder.arena.effects.warning_ring(wielder.global_position, radius, WINDUP, wielder.accent)
 	if await _still_alive_after(WINDUP):
-		wielder.arena.explode(wielder.global_position, radius, DAMAGE * wielder.damage_multiplier(), wielder, 12.0)
+		wielder.arena.explode(wielder.global_position, radius, super_damage(DAMAGE), wielder, 12.0)

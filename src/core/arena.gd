@@ -11,6 +11,11 @@ var camera := FollowCamera.new()
 var player: Fighter
 var fighters: Array[Fighter] = []
 var storm: Storm
+## Multiplies normal gravity, and how many cubes a crate holds. Match twists change these.
+var gravity := 1.0
+var cubes_per_crate := 1
+## Bonuses that every fighter in this arena gets.
+var shared_bonuses := {}
 
 static func create(game_mode: GameMode) -> Arena:
 	var arena := Arena.new()
@@ -40,6 +45,7 @@ func _ready() -> void:
 
 func spawn_fighter(data: FighterData, team: int, at: Vector3, controller: FighterController, color: Color) -> Fighter:
 	var fighter := Fighter.create(data, self, team, color)
+	fighter.stats.add(shared_bonuses)
 	fighter.position = at + Vector3.UP * 0.2
 	add_child(fighter)
 	fighter.set_controller(controller)
@@ -48,11 +54,10 @@ func spawn_fighter(data: FighterData, team: int, at: Vector3, controller: Fighte
 	fighters.append(fighter)
 	return fighter
 
-func spawn_player(data: FighterData, team: int, at: Vector3) -> Fighter:
+func spawn_player(team: int, at: Vector3) -> Fighter:
 	var controller := PlayerController.new()
 	controller.camera = camera
-	player = spawn_fighter(data, team, at, controller, Palette.PLAYER)
-	player.display_name = "You"
+	player = spawn_fighter(mode.hero.fighter_data(), team, at, controller, Palette.PLAYER)
 	camera.target = player
 	var inward := -at
 	camera.yaw = atan2(-inward.x, -inward.z) if inward.length() > 1.0 else 0.0

@@ -14,6 +14,7 @@ func think(command: FighterCommand, delta: float) -> void:
 	command.attack = false
 	command.move = Vector3.ZERO
 	if _target == null:
+		_go_home(command, delta)
 		return
 	var distance := fighter.global_position.distance_to(_target.global_position)
 	command.aim_point = _target.chest_position()
@@ -24,3 +25,8 @@ func think(command: FighterCommand, delta: float) -> void:
 		command.move = _navigator.direction_to(_target.global_position, fighter, delta)
 	if fighter.super_ability and fighter.super_ability.is_ready() and distance < 7.0:
 		command.use_super = true
+
+func _go_home(command: FighterCommand, delta: float) -> void:
+	var home := fighter.arena.mode.rally_point(fighter)
+	if fighter.global_position.distance_to(home) > 6.0:
+		command.move = _navigator.direction_to(home, fighter, delta) * 0.5

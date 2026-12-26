@@ -1,6 +1,6 @@
 class_name PortalPiece
 extends MapPiece
-## A gate to another game mode. "destination" is arena or raid, "paint" its colour.
+## A gate to another game mode. "destination" is a name from data/places.json, "paint" its colour.
 
 func build() -> void:
 	var portal := Portal.new()

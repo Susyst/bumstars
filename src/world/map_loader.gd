@@ -19,6 +19,12 @@ const PIECES := {
 	"portal": preload("res://src/world/pieces/portal_piece.gd"),
 	"point": preload("res://src/world/pieces/point_piece.gd"),
 	"sign": preload("res://src/world/pieces/sign_piece.gd"),
+	"stairs": preload("res://src/world/pieces/stairs_piece.gd"),
+	"deck": preload("res://src/world/pieces/deck_piece.gd"),
+	"rail": preload("res://src/world/pieces/rail_piece.gd"),
+	"water": preload("res://src/world/pieces/water_piece.gd"),
+	"station": preload("res://src/world/pieces/station_piece.gd"),
+	"group": preload("res://src/world/pieces/group_piece.gd"),
 	"ring": preload("res://src/world/pieces/ring_piece.gd"),
 }
 
@@ -29,6 +35,7 @@ static func load_map(path: String) -> GameMap:
 	var map := GameMap.new()
 	map.title = spec.get("title", "")
 	map.fall_height = spec.get("fall_height", -25.0)
+	map.radius = spec.get("radius", 40.0)
 	map.noise.seed = int(spec.get("seed", 1))
 	map.pieces = spec.pieces
 	return map

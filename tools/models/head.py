@@ -30,6 +30,10 @@ class Head:
     def add(self, lumps, paint, **options):
         self.sculptor.add(lumps, paint, **{"detail": 0.0065 * self.scale, "melt": 0.02, **options})
 
+    def plate(self, lumps, paint, **options):
+        """Hard pieces such as goggles: they melt together only a little."""
+        self.sculptor.add(lumps, paint, **{"melt": 0.008, "detail": 0.009, **options})
+
     def ball(self, x, y, z, *radii, turn=(0, 0, 0)):
         return ball("head", self.at(x, y, z), np.array(radii) * self.scale, turn)
 
@@ -44,8 +48,8 @@ class Head:
 
     # --- Skin ---
 
-    def face(self, skin, jaw=1.0, chin=1.0, brow=1.0, nose=1.0, neck=1.0):
-        """jaw, chin, brow and nose make those parts stronger or finer."""
+    def shape(self, jaw=1.0, chin=1.0, brow=1.0, nose=1.0):
+        """jaw, chin, brow and nose make those parts stronger or finer. Adds nothing by itself: hair only needs to know the shape."""
         self.lumps = [self.ball(0, 0.034, -0.012, 0.083, 0.092, 0.1), self.ball(0, 0.002, 0.026, 0.074, 0.068, 0.067),
                       self.block(0, -0.054, 0.028, 0.05 * jaw, 0.032, 0.048, turn=(12, 0, 0), round=0.022, taper=-0.18), self.block(0, -0.092, 0.066, 0.0205 * chin, 0.0125, 0.0165, turn=(12, 0, 0), round=0.011)]
         for s in SIDES:
@@ -54,11 +58,11 @@ class Head:
         # The nose is one small wedge: large eyes and a clear jaw carry the face.
         self.features = [self.limb((0, 0.004, 0.084), (0, -0.0305, 0.1025), 0.0035 * nose, 0.0066 * nose)]
         self.hollows = [self.ball(s * 0.038, -0.002, 0.113, 0.03, 0.021, 0.022) for s in SIDES]
+
+    def face(self, skin, **strengths):
+        self.shape(**strengths)
         self.add(self.lumps, skin, melt=0.03 * self.scale, features=self.features, feature_melt=0.01 * self.scale, cuts=self.hollows, cut_melt=0.02 * self.scale, detail=0.0052 * self.scale, keep=0.16)
         self.add([self.ball(s * 0.083, -0.006, -0.006, 0.0085, 0.0255, 0.0165, turn=(-8, s * 26, s * 8)) for s in SIDES], skin, melt=0.004, cuts=[self.ball(s * 0.0925, -0.003, 0.0, 0.0065, 0.015, 0.0085, turn=(-8, s * 26, 0)) for s in SIDES], keep=0.2)
-        low, high = self.sculptor.at["neck_01"], self.sculptor.at["head"]
-        r = 0.056 * neck
-        self.sculptor.add([limb("neck_01", low - [0, 0.05, 0.005], high + [0, 0.06, 0.0], r * 1.2, r)], skin, detail=0.01)
 
     def layer(self, paint, height, cuts):
         """A second skin that follows the face, such as a beard or cropped hair. cuts take away the parts it doesn't cover."""

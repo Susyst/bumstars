@@ -1,0 +1,8 @@
+{
+	"about": "Where the gates in the hub lead. mode is pvp or raid. waves lists how many of each robot come in each wave.",
+	"arena": {"mode": "pvp", "title": "Skyline Arena", "map": "arena", "fighters": 12},
+	"docks": {"mode": "pvp", "title": "Cargo Docks", "map": "docks", "fighters": 10},
+	"gardens": {"mode": "pvp", "title": "Sky Gardens", "map": "gardens", "fighters": 8},
+	"raid": {"mode": "raid", "title": "Sector 7", "map": "street", "boss": "titan", "waves": [{"scrapper": 4}, {"scrapper": 4, "archer": 2}, {"scrapper": 6, "archer": 3}]},
+	"foundry": {"mode": "raid", "title": "The Foundry", "map": "foundry", "boss": "titan", "bonus_level": 2, "waves": [{"scrapper": 5, "archer": 1}, {"scrapper": 5, "archer": 3}, {"scrapper": 7, "archer": 3}, {"scrapper": 8, "archer": 5}]}
+}

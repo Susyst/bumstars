@@ -1,9 +1,8 @@
-"""The recipe for each fighter: which body parts, clothes and armour they are made of, and in which paint."""
+"""The recipe for each outfit and robot: which body parts, clothes and armour they are made of, and in which paint."""
 import numpy as np
 
 from anatomy import SIDES, Sculptor
 from clay import ball, block, drawing, limb, pebble, plane, tube
-from head import Head
 
 
 def large_hands(size):
@@ -66,25 +65,13 @@ class Character:
             self.plate([pebble(f"thigh_{side}", hip * 0.52 + knee * 0.48 + [s * 0.022, 0, 0.036], [0.084 * thick, 0.14, 0.078 * thick], (-3, s * 14, 0))], paint)
 
 
-class Rook(Character):
-    """The knight: swept golden hair, white and blue armour with gold rims, and a red cape."""
+class KnightPlate(Character):
+    """White and blue armour with gold rims, and a red cape."""
     proportions = {"upperarm": 1.0, "clavicle": 1.3, "head": 0.8, "thigh": 1.07, "calf": 1.08, "spine": 1.0, **large_hands(1.22)}
 
     def build(self):
         at, body = self.at, self.body
-        hair = "hair_blond"
-        head = Head(body, 1.36)
-        head.face("skin_tan", jaw=1.06, chin=1.12, brow=1.05, neck=1.15)
-        head.eyes("eye_blue", "eye_blue_light", 1.12, 0.86, tilt=0.0045)
-        head.brows("hair_gold_dark", 1.6, 0.0065, -0.001)
-        head.smirk(1.35)
-        head.scalp(hair)
-        head.hair(hair, [
-            ((-0.02, 0.095, 0.062), (0.012, 0.142, 0.055), (0.062, 0.168, 0.0), 0.034, 0.022), ((-0.045, 0.09, 0.05), (-0.05, 0.14, 0.03), (-0.035, 0.175, -0.03), 0.034, 0.022),
-            ((0.03, 0.095, 0.055), (0.065, 0.125, 0.04), (0.108, 0.135, -0.01), 0.03, 0.02), ((0.0, 0.11, 0.01), (0.01, 0.15, -0.03), (0.02, 0.165, -0.1), 0.046, 0.026),
-            ((-0.055, 0.075, 0.0), (-0.092, 0.1, -0.03), (-0.115, 0.115, -0.085), 0.036, 0.022), ((0.06, 0.07, 0.0), (0.097, 0.085, -0.035), (0.122, 0.085, -0.095), 0.036, 0.022),
-            ((0.0, 0.07, -0.08), (0.0, 0.08, -0.13), (0.01, 0.045, -0.185), 0.05, 0.026), ((-0.045, 0.03, -0.08), (-0.06, 0.02, -0.115), (-0.075, -0.03, -0.145), 0.036, 0.022), ((0.045, 0.03, -0.08), (0.06, 0.015, -0.115), (0.08, -0.04, -0.14), 0.036, 0.022),
-            ((-0.02, 0.092, 0.068), (-0.045, 0.082, 0.098), (-0.068, 0.045, 0.092), 0.018, 0.011), ((0.077, 0.04, 0.03), (0.086, 0.005, 0.034), (0.08, -0.035, 0.038), 0.014, 0.009), ((-0.077, 0.04, 0.03), (-0.086, 0.005, 0.034), (-0.08, -0.035, 0.038), 0.014, 0.009)])
+        body.neck("skin_tan", 1.15)
         body.torso("cloth_navy", chest=1.1, waist=0.96)
         ribs, neck = at["spine_03"], at["neck_01"]
         collar = ball("spine_03", neck + [0, 0.075, 0.03], [0.105, 0.085, 0.115])
@@ -110,28 +97,14 @@ class Rook(Character):
         self.shin_guards("armor_white", "gold", 1.24)
 
 
-class Brick(Character):
-    """The scrapyard strongman: a blazing mane and beard, huge arms and rocket gauntlets."""
+class ScrapHarness(Character):
+    """Bare arms with rocket gauntlets and one spiked shoulder."""
     proportions = {"upperarm": 1.12, "lowerarm": 1.1, "clavicle": 1.75, "spine": 1.06, "head": 0.5, "thigh": 0.96, "calf": 0.98, **large_hands(1.18)}
 
     def build(self):
         at, body = self.at, self.body
-        skin, hair = "skin_brown", "hair_red"
-        head = Head(body, 1.3)
-        head.face(skin, jaw=1.2, chin=1.35, brow=1.25, nose=1.25, neck=1.75)
-        head.eyes("eye_amber", "eye_amber_light", 1.08, 0.72, tilt=0.002)
-        head.brows(hair, 2.0, 0.01, -0.004)
-        # A mane that stands up like fire, and a beard in five chunks.
-        head.scalp(hair, 0.012, 0.056)
-        flames = [((0, 0.1, 0.05), (0.005, 0.165, 0.075), (0.02, 0.235, 0.07), 0.04, 0.026), ((0, 0.115, 0.0), (0, 0.19, -0.01), (-0.01, 0.265, -0.04), 0.05, 0.034), ((0, 0.1, -0.05), (0, 0.17, -0.1), (0, 0.215, -0.18), 0.052, 0.034), ((0, 0.04, -0.09), (0, 0.075, -0.16), (0, 0.075, -0.24), 0.052, 0.03), ((0, -0.02, -0.08), (0, -0.02, -0.14), (0, -0.05, -0.2), 0.05, 0.028)]
-        for s in (-1, 1):
-            flames += [((s * 0.035, 0.095, 0.045), (s * 0.06, 0.15, 0.06), (s * 0.075, 0.215, 0.04), 0.036, 0.024), ((s * 0.055, 0.085, 0.01), (s * 0.1, 0.135, 0.005), (s * 0.135, 0.19, -0.03), 0.042, 0.026), ((s * 0.07, 0.05, -0.02), (s * 0.12, 0.075, -0.045), (s * 0.165, 0.1, -0.095), 0.042, 0.026),
-                       ((s * 0.07, 0.0, -0.035), (s * 0.11, -0.0, -0.075), (s * 0.145, -0.015, -0.135), 0.04, 0.024), ((s * 0.04, 0.08, -0.06), (s * 0.075, 0.14, -0.1), (s * 0.095, 0.17, -0.17), 0.042, 0.026)]
-        head.hair(hair, flames)
-        head.layer(hair, 0.008, [head.plane(0, -0.046, 0.06, 0, 1, 0.42), head.plane(0, 0, -0.004, 0, 0, -1), head.ball(0, -0.066, 0.104, 0.031, 0.0155, 0.04)])
-        head.hair(hair, [((0, -0.085, 0.075), (0, -0.112, 0.092), (0, -0.155, 0.086), 0.026, 0.018), *[((s * 0.028, -0.08, 0.066), (s * 0.038, -0.112, 0.074), (s * 0.04, -0.148, 0.062), 0.024, 0.017) for s in (-1, 1)], *[((s * 0.058, -0.05, 0.035), (s * 0.072, -0.088, 0.036), (s * 0.08, -0.122, 0.018), 0.026, 0.016) for s in (-1, 1)],
-                         *[((0, -0.047, 0.1), (s * 0.02, -0.049, 0.101), (s * 0.047, -0.062, 0.082), 0.0085, 0.008) for s in (-1, 1)]])
-        head.grin(1.05, 1.0)
+        skin = "skin_tan"
+        body.neck(skin, 1.75)
         ribs, neck = at["spine_03"], at["neck_01"]
         body.torso(skin, chest=1.62, waist=1.06, depth=0.95)
         self.add([limb("spine_03", neck + [s * 0.05, 0.06, -0.01], at[f"upperarm_{side}"] + [-s * 0.03, 0.045, -0.01], 0.075, 0.07) for side, s in SIDES], skin, melt=0.05)
@@ -159,32 +132,13 @@ class Brick(Character):
         body.knee_pads("armor_orange", 1.4, 0.016)
 
 
-class Nova(Character):
-    """The engineer: a giant pink ponytail, goggles, a cropped flight jacket and big boots."""
+class FlightJacket(Character):
+    """A cropped jacket, shorts, big boots and a generator on the back."""
     proportions = {"spine": 0.93, "clavicle": 0.84, "upperarm": 0.94, "lowerarm": 0.96, "thigh": 1.08, "calf": 1.08, **large_hands(1.12)}
 
     def build(self):
         at, body = self.at, self.body
-        skin, hair = "skin_light", "hair_pink"
-        head = Head(body, 1.42)
-        head.face(skin, jaw=0.86, chin=0.8, brow=0.6, nose=0.75, neck=0.82)
-        head.eyes("eye_teal", "eye_teal_light", 1.14, 1.32, 0.004, 1.15)
-        head.brows("hair_pink_dark", 0.8, 0.001, 0.007)
-        head.grin(0.72, 0.85)
-        head.scalp(hair, 0.012, 0.054, 0.02)
-        head.hair(hair, [
-            ((0.03, 0.105, 0.06), (-0.025, 0.09, 0.105), (-0.078, 0.022, 0.088), 0.03, 0.015), ((0.035, 0.105, 0.06), (0.068, 0.082, 0.085), (0.09, 0.015, 0.07), 0.026, 0.014), ((0.02, 0.105, 0.068), (0.012, 0.085, 0.107), (0.018, 0.045, 0.114), 0.017, 0.01),
-            *[((s * 0.078, 0.045, 0.034), (s * 0.095, -0.02, 0.045), (s * 0.074, -0.105, 0.062), 0.022, 0.012) for s in (-1, 1)]])
-        tail = [((0, 0.125, -0.085), (0.02, 0.215, -0.17), (0.05, 0.13, -0.33), 0.056, 0.04), ((0.0, 0.12, -0.095), (0.0, 0.16, -0.23), (-0.02, -0.03, -0.35), 0.064, 0.05), ((0, 0.11, -0.095), (-0.015, 0.1, -0.2), (0.03, -0.17, -0.25), 0.06, 0.046), ((0, 0.12, -0.08), (-0.06, 0.18, -0.16), (-0.1, 0.07, -0.29), 0.042, 0.03)]
-        head.hair(hair, tail)
-        self.plate([tube("head", head.at(0, 0.112, -0.076), head.at(0, 0.128, -0.112), 0.04, 0.043, 0.01)], "armor_teal", detail=0.008)
-        # Goggles pushed up on the hair.
-        strap = head.ball(0, 0.05, -0.01, 0.103, 0.1, 0.117)
-        self.add([strap], "leather_dark", cuts=[head.plane(0, 0.105, 0.08, 0, 1, 0.45), head.plane(0, 0.078, 0.08, 0, -1, -0.45)], detail=0.008)
-        for _, s in SIDES:
-            a, b = head.at(s * 0.038, 0.096, 0.085), head.at(s * 0.042, 0.11, 0.128)
-            self.plate([tube("head", a, b, 0.05, 0.046, 0.01)], "armor_white", detail=0.008)
-            self.add([ball("head", b, [0.037, 0.037, 0.01], (-16, 0, 0))], "glow_yellow", detail=0.006)
+        body.neck("skin_tan", 0.82)
         body.torso("cloth_black", chest=0.84, waist=0.7, bust=0.84)
         body.trousers("cloth_black", thick=0.9)
         body.trousers("armor_teal", thick=1.04, end=0.42, puff=0.0)
@@ -209,29 +163,13 @@ class Nova(Character):
         body.knee_pads("armor_teal", 0.98)
 
 
-class Zip(Character):
-    """The street courier: spiky hair with bright tips, a glowing visor and a long scarf."""
+class CourierSuit(Character):
+    """A slim suit with a long scarf."""
     proportions = {"spine": 0.96, "clavicle": 1.06, "thigh": 1.1, "calf": 1.12, "upperarm": 1.0, **large_hands(1.2)}
 
     def build(self):
         at, body = self.at, self.body
-        hair, tips = "hair_black", "armor_lime"
-        head = Head(body, 1.38)
-        head.face("skin_tan", jaw=0.98, chin=0.98, neck=1.0)
-        head.smirk(1.35, -1.0)
-        head.scalp(hair)
-        spikes = [((0.0, 0.1, 0.06), (0.035, 0.135, 0.09), (0.08, 0.15, 0.1), 0.032, 0.02), ((-0.03, 0.1, 0.055), (-0.035, 0.15, 0.075), (-0.01, 0.195, 0.085), 0.034, 0.022), ((0.04, 0.095, 0.03), (0.085, 0.13, 0.035), (0.135, 0.145, 0.02), 0.034, 0.022),
-                  ((0.0, 0.115, 0.01), (0.02, 0.17, 0.005), (0.055, 0.215, -0.01), 0.04, 0.026), ((-0.055, 0.085, 0.01), (-0.09, 0.125, 0.0), (-0.125, 0.155, -0.02), 0.034, 0.022), ((0.0, 0.1, -0.05), (-0.01, 0.155, -0.085), (0.0, 0.18, -0.14), 0.044, 0.028),
-                  ((0.06, 0.05, -0.04), (0.1, 0.07, -0.075), (0.13, 0.075, -0.12), 0.036, 0.022), ((-0.06, 0.05, -0.04), (-0.1, 0.065, -0.075), (-0.13, 0.065, -0.12), 0.036, 0.022), ((0.0, 0.04, -0.09), (0.0, 0.05, -0.14), (0.0, 0.03, -0.19), 0.044, 0.026)]
-        head.hair(hair, spikes)
-        for a, b, c, width, thick in spikes[:4]:   # the bright ends
-            a, b, c = np.array(a), np.array(b), np.array(c)
-            strand = head.lock(a, b, c, width * 1.05, thick * 1.08)
-            place, along = head.at(*(b * 0.45 + c * 0.55)), c - b
-            head.add([strand], tips, cuts=[plane(place, -along)], detail=0.0062, keep=0.16)
-        self.plate([head.block(0, 0.0, 0.034, 0.0925, 0.029, 0.08, round=0.024, taper=0.06)], "armor_dark", detail=0.008, keep=0.16)
-        self.add([head.block(0, 0.001, 0.04, 0.0885, 0.019, 0.0795, round=0.018, taper=0.1)], "glow_blue", detail=0.007, cuts=[head.plane(0, 0, 0.045, 0, 0, -1)], keep=0.16)
-        self.plate([tube("head", head.at(s * 0.08, 0.002, -0.002), head.at(s * 0.106, 0.002, -0.002), 0.032, 0.028, 0.008) for _, s in SIDES], "armor_lime", detail=0.008)
+        body.neck("skin_tan", 1.0)
         ribs, neck = at["spine_03"], at["neck_01"]
         body.torso("cloth_navy", chest=1.08, waist=0.9, grow=0.006)
         self.plate([block("spine_03", ribs + [0, 0.045, 0.02], [0.15, 0.1, 0.105], round=0.045, taper=-0.2)], "armor_white")
@@ -306,7 +244,7 @@ class Scrapper(Robot):
         self.shoulder_caps(self.shell, "armor_white", 0.95, 0.02)
 
 
-class Gunner(Robot):
+class Archer(Robot):
     """A lookout robot: a wide visor and a tall fin."""
     proportions = {"spine": 1.0, "thigh": 1.03, "calf": 1.03}
     shell, glow = "armor_purple", "glow_pink"
@@ -353,4 +291,5 @@ class Titan(Robot):
             self.plate([block(f"thigh_{side}", (hip + knee) / 2, [0.095, 0.13, 0.1], round=0.035)], self.shell)
 
 
-CHARACTERS = {"rook": Rook, "brick": Brick, "nova": Nova, "zip": Zip, "scrapper": Scrapper, "gunner": Gunner, "titan": Titan}
+OUTFITS = {"knight": KnightPlate, "harness": ScrapHarness, "jacket": FlightJacket, "courier": CourierSuit}
+ROBOTS = {"scrapper": Scrapper, "archer": Archer, "titan": Titan}

@@ -63,7 +63,10 @@ static func color(paint_name: String) -> Color:
 
 ## The number of what a paint is made of, such as cloth or metal. Models store it next to their colour.
 static func surface(paint_name: String) -> int:
-	return _read().surfaces.keys().find(_paint(paint_name).surface)
+	return surface_index(_paint(paint_name).surface)
+
+static func surface_index(surface_name: String) -> int:
+	return _read().surfaces.keys().find(surface_name)
 
 static func is_known(paint_name: String) -> bool:
 	return _read().paints.has(paint_name)

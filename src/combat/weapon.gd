@@ -20,6 +20,7 @@ func is_attacking() -> bool:
 	return _cooldown > data.seconds_per_attack * 0.35
 
 func tick(delta: float, wants_attack: bool) -> void:
+	delta *= wielder.stats.factor("attack_speed")
 	_cooldown -= delta
 	if _windup_left >= 0.0:
 		_windup_left -= delta
@@ -34,7 +35,7 @@ func cancel() -> void:
 func _begin_attack() -> void:
 	_cooldown = data.seconds_per_attack
 	_windup_left = data.windup
-	attack_started.emit(data.animations[_combo % data.animations.size()], data.seconds_per_attack)
+	attack_started.emit(data.animations[_combo % data.animations.size()], data.seconds_per_attack / wielder.stats.factor("attack_speed"))
 	_combo += 1
 
 func _strike() -> void:

@@ -38,7 +38,7 @@ func autopilot(arena: Arena) -> void:
 	arena.player.set_controller(BotController.new())
 
 func test_data_files() -> void:
-	for id: String in Roster.HERO_IDS + ["scrapper", "gunner", "titan"]:
+	for id: String in Roster.HERO_IDS + ["scrapper", "archer", "titan"]:
 		var data := Roster.fighter(id)
 		check(data != null and data.model != null and data.weapon != null and data.weapon.prop != null, id + " loads with a model and weapon")
 		var player: AnimationPlayer = FighterVisual.LIBRARY.instantiate().find_child("AnimationPlayer", true, false)

@@ -9,5 +9,6 @@ script = ExtResource("1")
 display_name = "Scrapper"
 model = ExtResource("2")
 weapon = ExtResource("3")
+xp = 12
 max_health = 45.0
 speed = 4.4

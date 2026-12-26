@@ -19,4 +19,4 @@ func _perform() -> void:
 		wielder.arena.effects.play("wind01", wielder.global_position, 0.6, 1.0)
 		for target in wielder.arena.hittables_near(center, RADIUS, wielder):
 			var push: Vector3 = (target.global_position - wielder.global_position).normalized() * 3.0
-			target.take_hit(Hit.new(DAMAGE * wielder.damage_multiplier(), wielder, target.global_position + Vector3.UP, push))
+			target.take_hit(Hit.new(super_damage(DAMAGE), wielder, target.global_position + Vector3.UP, push))

@@ -4,6 +4,8 @@ extends Node3D
 
 var title := ""
 var fall_height := -25.0
+## How far from the middle people play.
+var radius := 40.0
 var pieces: Array = []
 var solids := Node3D.new()   # anything in here blocks the navmesh
 var noise := FastNoiseLite.new()

@@ -1,0 +1,25 @@
+{
+	"about": "The skill tree. Each skill sits in a branch and a row, needs one rank in the skill named by after, and gives its stats for every rank.",
+	"max_level": 20,
+	"branches": [{"id": "fury", "name": "Fury", "color": "#ff5a4d"}, {"id": "guard", "name": "Guard", "color": "#3fd68a"}, {"id": "flow", "name": "Flow", "color": "#4aa3ff"}],
+	"skills": {
+		"sharp": {"name": "Sharp Edge", "branch": "fury", "row": 0, "column": 0, "ranks": 3, "stats": {"damage": 0.04}},
+		"eye": {"name": "Weak Spots", "branch": "fury", "row": 1, "column": -1, "after": "sharp", "ranks": 3, "stats": {"crit": 0.05}},
+		"rush": {"name": "Battle Rush", "branch": "fury", "row": 1, "column": 1, "after": "sharp", "ranks": 3, "stats": {"attack_speed": 0.04}},
+		"drain": {"name": "Energy Drain", "branch": "fury", "row": 2, "column": -1, "after": "eye", "ranks": 2, "stats": {"life_steal": 0.04}},
+		"overload": {"name": "Overload", "branch": "fury", "row": 2, "column": 1, "after": "rush", "ranks": 2, "stats": {"super_damage": 0.15}},
+		"wrecker": {"name": "Wrecker", "branch": "fury", "row": 3, "column": 0, "after": "overload", "ranks": 1, "stats": {"damage": 0.12, "crit": 0.05}},
+		"tough": {"name": "Tough", "branch": "guard", "row": 0, "column": 0, "ranks": 3, "stats": {"health": 0.05}},
+		"plating": {"name": "Plating", "branch": "guard", "row": 1, "column": -1, "after": "tough", "ranks": 3, "stats": {"armor": 0.03}},
+		"nanobots": {"name": "Nanobots", "branch": "guard", "row": 1, "column": 1, "after": "tough", "ranks": 3, "stats": {"regen": 0.004}},
+		"cubes": {"name": "Cube Eater", "branch": "guard", "row": 2, "column": -1, "after": "plating", "ranks": 2, "stats": {"cube_power": 0.2}},
+		"bulk": {"name": "Heavy Frame", "branch": "guard", "row": 2, "column": 1, "after": "nanobots", "ranks": 2, "stats": {"health": 0.08}},
+		"second_wind": {"name": "Second Wind", "branch": "guard", "row": 3, "column": 0, "after": "bulk", "ranks": 1, "stats": {"second_wind": 1}, "note": "Survive a knockout once per match"},
+		"light": {"name": "Light Feet", "branch": "flow", "row": 0, "column": 0, "ranks": 3, "stats": {"speed": 0.025}},
+		"tumble": {"name": "Tumble", "branch": "flow", "row": 1, "column": -1, "after": "light", "ranks": 3, "stats": {"dodge": 0.1}},
+		"charge": {"name": "Fast Charge", "branch": "flow", "row": 1, "column": 1, "after": "light", "ranks": 3, "stats": {"super_charge": 0.12}},
+		"double_jump": {"name": "Double Jump", "branch": "flow", "row": 2, "column": -1, "after": "tumble", "ranks": 1, "stats": {"extra_jumps": 1}, "note": "Jump again in the air"},
+		"scavenger": {"name": "Scavenger", "branch": "flow", "row": 2, "column": 1, "after": "charge", "ranks": 2, "stats": {"luck": 0.2, "xp": 0.08}},
+		"blur": {"name": "Blur", "branch": "flow", "row": 3, "column": 0, "after": "double_jump", "ranks": 1, "stats": {"speed": 0.06, "dodge": 0.2}}
+	}
+}

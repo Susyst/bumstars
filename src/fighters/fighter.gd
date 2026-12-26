@@ -12,8 +12,10 @@ const JUMP_SPEED := 9.0
 const DODGE_SPEED := 17.0
 const DODGE_TIME := 0.24
 const DODGE_COOLDOWN := 1.4
-const CUBE_HEALTH := 14.0
-const CUBE_DAMAGE := 0.08
+const CRITICAL_DAMAGE := 1.75
+## Healing starts this long after the last hit.
+const REST_BEFORE_HEALING := 3.0
+const SECOND_WIND_HEALTH := 0.35
 
 var data: FighterData
 var arena: Arena
@@ -27,7 +29,10 @@ var health := Health.new()
 var weapon: Weapon
 var super_ability: SuperAbility
 var visual: FighterVisual
-var power_cubes := 0
+## Gear, skills, cubes and twists together. Every fighter has its own copy.
+var stats := FighterStats.new()
+## Kind of cube to how many this fighter carries.
+var cubes := {}
 var kills := 0
 var last_attacker: Fighter
 
@@ -37,6 +42,9 @@ var _dodge_wait := 0.0
 var _dodge_direction := Vector3.ZERO
 var _speed_boost := 1.0
 var _boost_left := 0.0
+var _since_hit := 100.0
+var _air_jumps_left := 0
+var _second_winds_used := 0
 
 static func create(fighter_data: FighterData, in_arena: Arena, on_team: int, color: Color) -> Fighter:
 	var fighter := Fighter.new()
@@ -45,6 +53,7 @@ static func create(fighter_data: FighterData, in_arena: Arena, on_team: int, col
 	fighter.team = on_team
 	fighter.accent = color
 	fighter.display_name = fighter_data.display_name
+	fighter.stats = fighter_data.stats.copy()
 	return fighter
 
 func _ready() -> void:
@@ -53,7 +62,7 @@ func _ready() -> void:
 	floor_max_angle = deg_to_rad(52)
 	floor_snap_length = 0.5
 	_add_collision()
-	health.setup(data.max_health)
+	health.setup(data.max_health * stats.factor("health"))
 	health.emptied.connect(_die)
 	add_child(health)
 	visual = FighterVisual.create(data)
@@ -97,15 +106,28 @@ func aim_direction() -> Vector3:
 	return direction.normalized() if direction.length() > 0.5 else visual.facing()
 
 func damage_multiplier() -> float:
-	return 1.0 + power_cubes * CUBE_DAMAGE
+	return stats.factor("damage")
+
+## The damage of one hit, which is sometimes critical.
+func roll_damage(base: float) -> float:
+	return base * damage_multiplier() * (CRITICAL_DAMAGE if randf() < stats.of("crit") else 1.0)
+
+func cube_count() -> int:
+	return cubes.values().reduce(func(sum: int, count: int) -> int: return sum + count, 0)
 
 func boost_speed(multiplier: float, seconds: float) -> void:
 	_speed_boost = multiplier
 	_boost_left = seconds
 
-func collect_cube() -> void:
-	power_cubes += 1
-	health.raise_maximum(CUBE_HEALTH)
+func collect_cube(kind := "power") -> void:
+	var info: Dictionary = Tables.read("cubes")[kind]
+	cubes[kind] = cubes.get(kind, 0) + 1
+	var strength := stats.factor("cube_power")
+	stats.add(info.stats, strength)
+	health.raise_maximum(data.max_health * info.stats.get("health", 0.0) * strength)
+	health.heal(health.maximum * info.get("heal", 0.0))
+	if super_ability:
+		super_ability.add_charge(SuperAbility.FULL * info.get("super", 0.0))
 
 func take_hit(hit: Hit) -> void:
 	if not is_alive() or is_dodging():
@@ -115,12 +137,26 @@ func take_hit(hit: Hit) -> void:
 	if hit.source and hit.source != self:
 		last_attacker = hit.source
 		if hit.source.super_ability:
-			hit.source.super_ability.add_charge(hit.damage * SuperAbility.CHARGE_PER_DAMAGE)
+			hit.source.super_ability.add_charge(hit.damage * SuperAbility.CHARGE_PER_DAMAGE * hit.source.stats.factor("super_charge"))
 	_knockback += hit.knockback / data.model_scale
 	visual.flash()
 	arena.effects.sound("hit", hit.point)
-	took_damage.emit(hit.damage, hit.source)
-	health.damage(hit.damage)
+	var amount := hit.damage * stats.damage_taken()
+	if hit.source and hit.source.is_alive():
+		hit.source.health.heal(amount * hit.source.stats.of("life_steal"))
+	_since_hit = 0.0
+	took_damage.emit(amount, hit.source)
+	if amount >= health.current and _use_second_wind():
+		return
+	health.damage(amount)
+
+func _use_second_wind() -> bool:
+	if _second_winds_used >= int(stats.of("second_wind")):
+		return false
+	_second_winds_used += 1
+	health.heal(health.maximum * SECOND_WIND_HEALTH)
+	arena.effects.floating_text(chest_position() + Vector3.UP, "SECOND WIND", Palette.PLAYER, 60)
+	return true
 
 func _physics_process(delta: float) -> void:
 	if not is_alive():
@@ -130,6 +166,7 @@ func _physics_process(delta: float) -> void:
 	if controller:
 		controller.think(command, delta)
 	_boost_left -= delta
+	_heal_slowly(delta)
 	_start_dodge_or_jump(delta)
 	_move(delta)
 	if not is_dodging():
@@ -143,21 +180,31 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < arena.map.fall_height:
 		health.damage(INF)
 
+func _heal_slowly(delta: float) -> void:
+	_since_hit += delta
+	if _since_hit > REST_BEFORE_HEALING and stats.of("regen") > 0.0 and health.fraction() < 1.0:
+		health.heal(health.maximum * stats.of("regen") * delta)
+
 func _start_dodge_or_jump(delta: float) -> void:
 	_dodge_left -= delta
 	_dodge_wait -= delta
-	if command.jump and is_on_floor():
+	if is_on_floor():
+		_air_jumps_left = int(stats.of("extra_jumps"))
+	if command.jump and (is_on_floor() or _air_jumps_left > 0):
+		if not is_on_floor():
+			_air_jumps_left -= 1
+			arena.effects.dust(global_position, 0.5)
 		velocity.y = JUMP_SPEED
 	if command.dodge and _dodge_wait <= 0.0:
 		_dodge_left = DODGE_TIME
-		_dodge_wait = DODGE_COOLDOWN
+		_dodge_wait = DODGE_COOLDOWN / stats.factor("dodge")
 		_dodge_direction = command.move.normalized() if command.move.length() > 0.1 else visual.facing()
 		weapon.cancel()
 		visual.play_full_body("roll", DODGE_TIME * 1.7)
 		arena.effects.sound("swing", global_position, -6.0)
 
 func _move(delta: float) -> void:
-	var speed := data.speed * (_speed_boost if _boost_left > 0.0 else 1.0)
+	var speed := data.speed * stats.factor("speed") * (_speed_boost if _boost_left > 0.0 else 1.0)
 	if weapon.is_attacking():
 		speed *= 0.72
 	var wanted := command.move.limit_length(1.0) * speed
@@ -166,7 +213,7 @@ func _move(delta: float) -> void:
 	if is_dodging():
 		flat = _dodge_direction * DODGE_SPEED
 	_knockback = _knockback.move_toward(Vector3.ZERO, 32.0 * delta)
-	velocity = Vector3(flat.x + _knockback.x, velocity.y + _knockback.y * 0.2 - GRAVITY * delta, flat.z + _knockback.z)
+	velocity = Vector3(flat.x + _knockback.x, velocity.y + _knockback.y * 0.2 - GRAVITY * arena.gravity * delta, flat.z + _knockback.z)
 	move_and_slide()
 	_shove_loose_objects()
 
@@ -180,6 +227,7 @@ func _update_visual(delta: float) -> void:
 	var facing := command.move
 	if weapon.is_attacking():
 		facing = aim_direction()
+		visual.aim(facing)
 	if is_dodging():
 		facing = _dodge_direction
 	visual.update_motion(facing, Vector2(velocity.x, velocity.z).length(), is_on_floor(), delta)

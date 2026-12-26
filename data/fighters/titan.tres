@@ -11,6 +11,7 @@ display_name = "Titan"
 model = ExtResource("2")
 weapon = ExtResource("3")
 super_script = ExtResource("4")
+xp = 150
 max_health = 620.0
 speed = 4.6
 model_scale = 1.55

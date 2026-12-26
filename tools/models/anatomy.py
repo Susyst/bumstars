@@ -21,6 +21,10 @@ class Sculptor:
         """The middle of a robot's head."""
         return self.at["head"] + [0, 0.135, 0.02]
 
+    def neck(self, skin, width=1.0):
+        low, high, r = self.at["neck_01"], self.at["head"], 0.056 * width
+        self.add([limb("neck_01", low - [0, 0.05, 0.005], high + [0, 0.06, 0.0], r * 1.2, r)], skin, detail=0.01)
+
     # --- Arms ---
 
     def hands(self, paint, thick=1.0):
