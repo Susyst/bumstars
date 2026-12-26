@@ -2,7 +2,7 @@ class_name BotController
 extends FighterController
 ## Plays like a person: collects cubes, breaks crates, fights, dodges and stays out of the storm.
 
-const SIGHT := 17.0
+const SIGHT := 21.0
 const DECIDE_SECONDS := 0.35
 const AIM_ERROR := 1.3
 ## Share of the time a bot forgets to shoot, so that being outnumbered is survivable.

@@ -16,10 +16,13 @@ static func create(weapon_data: WeaponData, from: Fighter, origin: Vector3, dire
 	projectile.position = origin
 	return projectile
 
-func _ready() -> void:
-	var model := data.projectile.instantiate()
+static func model_for(weapon_data: WeaponData) -> Node3D:
+	var model: Node3D = weapon_data.projectile.instantiate()
 	Surfaces.cover(model, Surfaces.painted_scenery())
-	add_child(model)
+	return model
+
+func _ready() -> void:
+	add_child(model_for(data))
 	look_at(global_position + velocity, Vector3.UP if absf(velocity.normalized().y) < 0.99 else Vector3.RIGHT)
 
 func _physics_process(delta: float) -> void:

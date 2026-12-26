@@ -8,7 +8,6 @@ var map: GameMap
 var mode: GameMode
 var effects := Effects.new()
 var camera := FollowCamera.new()
-var hit_stop := HitStop.new()
 var player: Fighter
 var fighters: Array[Fighter] = []
 var storm: Storm
@@ -29,7 +28,6 @@ func _ready() -> void:
 	add_child(Atmosphere.new())
 	add_child(effects)
 	add_child(camera)
-	add_child(hit_stop)
 	effects.camera = camera
 	map = MapLoader.load_map(mode.map_path())
 	add_child(map)
@@ -71,8 +69,6 @@ func living(team := -1) -> Array[Fighter]:
 func _on_fighter_died(victim: Fighter, killer: Fighter) -> void:
 	if killer:
 		killer.kills += 1
-		if killer == player:
-			hit_stop.freeze(0.09)
 	effects.dust(victim.global_position + Vector3.UP * 0.3, 1.3, Effects.DUST, 16)
 	fighter_died.emit(victim, killer)
 
@@ -80,8 +76,6 @@ func _show_damage(amount: float, source: Fighter, victim: Fighter) -> void:
 	if player and (source == player or victim == player):
 		var color := Color("ff6a50") if victim == player else Color.WHITE
 		effects.floating_text(victim.chest_position() + Vector3.UP, str(roundi(amount)), color)
-	if source == player and source.weapon is MeleeWeapon:
-		hit_stop.freeze(0.045)
 	if victim == player:
 		camera.shake(0.3)
 

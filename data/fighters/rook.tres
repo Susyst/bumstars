@@ -8,10 +8,9 @@
 [resource]
 script = ExtResource("1")
 display_name = "Rook"
-role = "Tank"
 blurb = "Energy sword and shield\nSuper: ground slam"
 model = ExtResource("2")
 weapon = ExtResource("3")
 super_script = ExtResource("4")
-max_health = 240.0
-speed = 6.3
+max_health = 260.0
+speed = 6.8

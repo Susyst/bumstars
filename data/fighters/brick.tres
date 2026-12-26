@@ -8,10 +8,9 @@
 [resource]
 script = ExtResource("1")
 display_name = "Brick"
-role = "Bruiser"
 blurb = "Slow, brutal rocket hammer\nSuper: spin attack"
 model = ExtResource("2")
 weapon = ExtResource("3")
 super_script = ExtResource("4")
-max_health = 215.0
+max_health = 230.0
 speed = 6.6

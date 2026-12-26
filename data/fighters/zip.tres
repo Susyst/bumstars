@@ -8,7 +8,6 @@
 [resource]
 script = ExtResource("1")
 display_name = "Zip"
-role = "Gunner"
 blurb = "Rapid pulse rifle, fast feet\nSuper: bolt fan"
 model = ExtResource("2")
 weapon = ExtResource("3")

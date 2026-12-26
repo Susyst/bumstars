@@ -31,6 +31,9 @@ func show_loading(text: String) -> void:
 
 func watch(arena: Arena) -> void:
 	_canvas.watch(arena)
+	reveal()
+
+func reveal() -> void:
 	var fade := create_tween()
 	fade.tween_interval(0.35)
 	fade.tween_property(_curtain, "modulate:a", 0.0, FADE_SECONDS)

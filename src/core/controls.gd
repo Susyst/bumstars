@@ -4,9 +4,9 @@ extends RefCounted
 
 const KEYS := {
 	"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN], "move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
-	"jump": [KEY_SPACE], "dodge": [KEY_SHIFT], "super": [KEY_Q], "interact": [KEY_E], "leave": [KEY_H],
+	"jump": [KEY_SPACE], "dodge": [KEY_SHIFT], "super": [KEY_Q], "leave": [KEY_H],
 }
-const PAD_BUTTONS := {"jump": JOY_BUTTON_A, "dodge": JOY_BUTTON_B, "super": JOY_BUTTON_Y, "interact": JOY_BUTTON_X, "attack": JOY_BUTTON_RIGHT_SHOULDER, "leave": JOY_BUTTON_BACK}
+const PAD_BUTTONS := {"jump": JOY_BUTTON_A, "dodge": JOY_BUTTON_B, "super": JOY_BUTTON_Y, "attack": JOY_BUTTON_RIGHT_SHOULDER, "leave": JOY_BUTTON_BACK}
 const STICK := {"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0], "move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0]}
 
 static func register() -> void:

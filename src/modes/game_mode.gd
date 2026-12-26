@@ -3,7 +3,6 @@ extends Node
 ## Base class for the rules of an area: who spawns, who can hurt whom, and how it ends.
 
 signal travel_requested(mode: GameMode)
-signal hero_chosen(hero: FighterData)
 signal announced(text: String, color: Color)
 signal finished(won: bool, headline: String, detail: String)
 

@@ -24,7 +24,7 @@ func add_point(group: String, point: Vector3) -> void:
 func points(group: String) -> Array:
 	return _points.get(group, [])
 
-## Finds nodes of one class on the map, for example Portal or HeroStand.
+## Finds nodes of one class on the map, for example Portal.
 func find_all(type: Variant) -> Array:
 	return (get_children() + solids.get_children()).filter(func(node: Node) -> bool: return is_instance_of(node, type))
 

@@ -4,18 +4,31 @@ extends Node3D
 
 const EFFECT_PATH := "res://assets/fx/m3/ef_%s.efkefc"
 const SOUND_PATH := "res://assets/sfx/%s.wav"
-const MAX_DEBRIS := 80
+const EFFECTS := ["fire01", "fire03", "lightning01", "parts_hit01", "wind01"]
+const SOUNDS := ["boom", "cast", "chop", "cube", "dig", "hit", "horn", "lose", "pickup", "shoot", "super", "swing", "win"]
+const MAX_DEBRIS := 40
 const DUST := Color("dfe6f2")
 const FONT := preload("res://assets/font.tres")
 
 var camera: FollowCamera
-var _cache := {}
+## Shared by all areas, so that nothing loads twice.
+static var _cache := {}
 var _debris: Array[RigidBody3D] = []
 
-## Loads effects up front so the first explosion doesn't stutter.
+## Loads everything up front so the first explosion doesn't stutter.
 func _ready() -> void:
-	for effect in ["fire01", "fire03", "holy01", "lightning01", "parts_hit01", "wind01"]:
+	for effect: String in EFFECTS:
 		_load(EFFECT_PATH % effect)
+	for sound_name: String in SOUNDS:
+		_load(SOUND_PATH % sound_name)
+
+## Plays one of each, see Rehearsal.
+func rehearse(at: Vector3) -> void:
+	for effect: String in EFFECTS:
+		play(effect, at, 0.5, 0.7)
+	shatter(at, "white", 1)
+	warning_ring(at, 1.0, 0.7, Color.WHITE)
+	floating_text(at, "+0123456789", Color.WHITE)
 
 func play(effect: String, at: Vector3, size := 1.0, seconds := 2.0) -> void:
 	var emitter := EffekseerEmitter3D.new()

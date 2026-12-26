@@ -18,7 +18,9 @@ var _player := AnimationPlayer.new()
 var _tree := AnimationTree.new()
 var _blend := AnimationNodeBlendTree.new()
 var _air_blend := 0.0
-var _hurt := StandardMaterial3D.new()
+## Every fighter flashes with a copy of this one. It is kept so that the graphics driver prepares it only once.
+static var _flash_look: StandardMaterial3D
+var _hurt: StandardMaterial3D
 
 static func create(data: FighterData) -> FighterVisual:
 	var visual := FighterVisual.new()
@@ -33,8 +35,11 @@ static func create(data: FighterData) -> FighterVisual:
 	return visual
 
 func _ready() -> void:
-	_hurt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_hurt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if _flash_look == null:
+		_flash_look = StandardMaterial3D.new()
+		_flash_look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_flash_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_hurt = _flash_look.duplicate()
 	_load_animations()
 	_build_animation_tree()
 

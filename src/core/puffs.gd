@@ -2,7 +2,18 @@ class_name Puffs
 extends RefCounted
 ## Soft round clouds: dust from footsteps and landings, smoke from hits.
 
-static func card(size: float, shining := false) -> QuadMesh:
+## Kept, because a material that nothing uses any more has to be prepared again, and that takes a visible moment.
+static var _material: StandardMaterial3D
+
+static func card(size: float) -> QuadMesh:
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE * size
+	quad.material = _soft_material()
+	return quad
+
+static func _soft_material() -> StandardMaterial3D:
+	if _material:
+		return _material
 	var blob := GradientTexture2D.new()
 	blob.fill = GradientTexture2D.FILL_RADIAL
 	blob.fill_from = Vector2(0.5, 0.5)
@@ -16,12 +27,8 @@ static func card(size: float, shining := false) -> QuadMesh:
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	if shining:
-		material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	var quad := QuadMesh.new()
-	quad.size = Vector2.ONE * size
-	quad.material = material
-	return quad
+	_material = material
+	return material
 
 ## One burst of dust. Add it to the tree and free it after its lifetime.
 static func burst(color: Color, size: float, amount: int) -> CPUParticles3D:

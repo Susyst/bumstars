@@ -15,7 +15,7 @@ static var _made := {}
 ## The material for models: they carry their own paint, and get a dark outline.
 static func painted() -> ShaderMaterial:
 	return _once("painted", func() -> ShaderMaterial:
-		var material := _toon({"painted": true})
+		var material := _toon({"painted": true, "rim_light": true})
 		material.next_pass = ShaderMaterial.new()
 		(material.next_pass as ShaderMaterial).shader = OUTLINE
 		(material.next_pass as ShaderMaterial).set_shader_parameter("outlined", _each_surface(func(look: Dictionary) -> float: return look.outline))
@@ -43,11 +43,12 @@ static func facade() -> ShaderMaterial:
 		return material)
 
 ## Pure light, such as a marker on the ground.
-static func shining(light: Color, energy := 1.0) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.albedo_color = light * energy
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	return material
+static func shining(light: Color) -> StandardMaterial3D:
+	return _once("light/" + light.to_html(), func() -> StandardMaterial3D:
+		var material := StandardMaterial3D.new()
+		material.albedo_color = light
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		return material)
 
 ## Gives every mesh in a model the painted material.
 static func dress(model: Node) -> void:
@@ -91,7 +92,8 @@ static func _toon(settings: Dictionary) -> ShaderMaterial:
 		material.set_shader_parameter(setting, settings[setting])
 	return material
 
-static func _once(key: String, make: Callable) -> ShaderMaterial:
+## Materials are kept for good: one that nothing uses has to be prepared by the graphics driver again.
+static func _once(key: String, make: Callable) -> Material:
 	if not _made.has(key):
 		_made[key] = make.call()
 	return _made[key]

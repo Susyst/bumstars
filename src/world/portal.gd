@@ -1,5 +1,5 @@
 class_name Portal
-extends Interactable
+extends Node3D
 ## A gate to another area. Walk into the light to travel.
 
 const OPENING := Vector2(5.4, 6.7)

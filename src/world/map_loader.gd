@@ -17,7 +17,6 @@ const PIECES := {
 	"loose_crates": preload("res://src/world/pieces/loose_crates_piece.gd"),
 	"boulder": preload("res://src/world/pieces/boulder_piece.gd"),
 	"portal": preload("res://src/world/pieces/portal_piece.gd"),
-	"hero_stand": preload("res://src/world/pieces/hero_stand_piece.gd"),
 	"point": preload("res://src/world/pieces/point_piece.gd"),
 	"sign": preload("res://src/world/pieces/sign_piece.gd"),
 	"ring": preload("res://src/world/pieces/ring_piece.gd"),

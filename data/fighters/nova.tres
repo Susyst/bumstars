@@ -8,7 +8,6 @@
 [resource]
 script = ExtResource("1")
 display_name = "Nova"
-role = "Blaster"
 blurb = "Exploding plasma shots\nSuper: orbital strike"
 model = ExtResource("2")
 weapon = ExtResource("3")

@@ -8,7 +8,6 @@
 [resource]
 script = ExtResource("1")
 display_name = "Titan"
-role = "Boss"
 model = ExtResource("2")
 weapon = ExtResource("3")
 super_script = ExtResource("4")

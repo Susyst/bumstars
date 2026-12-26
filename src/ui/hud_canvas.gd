@@ -1,6 +1,6 @@
 class_name HudCanvas
 extends Control
-## Draws the HUD: health, super, clock, name tags, prompts, announcements and the result.
+## Draws the HUD: health, super, clock, name tags, announcements and the result.
 
 const FONT := Effects.FONT
 const PANEL := Color(Palette.INK, 0.72)
@@ -39,7 +39,6 @@ func _draw() -> void:
 	if _result.is_empty():
 		_draw_crosshair()
 		_draw_player_panel()
-		_draw_prompt()
 	else:
 		_draw_result()
 	_draw_announcement()
@@ -90,16 +89,6 @@ func _draw_name_tags() -> void:
 		if fighter.team != GameMode.MONSTERS:
 			var text_width := FONT.get_string_size(fighter.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 			_text(at + Vector2(-text_width * 0.5, -6), fighter.display_name, 16, fighter.accent.lightened(0.3))
-
-func _draw_prompt() -> void:
-	var hub := arena.mode as HubMode
-	var stand := hub.stand_in_reach() if hub else null
-	if stand:
-		_centered(size.y * 0.66, "E   " + stand.prompt, 30, Color.WHITE)
-		var line := 0
-		for text in stand.hero.blurb.split("\n"):
-			_centered(size.y * 0.66 + 30 + line * 24, text, 20, Palette.TEXT)
-			line += 1
 
 func _draw_announcement() -> void:
 	if _announcement_left > 0.0 and _result.is_empty():

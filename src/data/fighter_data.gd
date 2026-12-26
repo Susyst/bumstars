@@ -3,7 +3,6 @@ extends Resource
 ## Everything that makes one hero or monster different from another. Edit the files in data/fighters.
 
 @export var display_name := ""
-@export var role := ""
 @export_multiline var blurb := ""
 @export var model: PackedScene
 @export var weapon: WeaponData

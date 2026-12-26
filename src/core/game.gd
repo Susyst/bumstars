@@ -1,17 +1,29 @@
 class_name Game
 extends Node
-## The top of the game: remembers the chosen hero and switches between the hub and other areas.
+## The top of the game: remembers the chosen character and switches between the hub and other areas.
 
-var chosen_hero: FighterData = Roster.heroes()[0]
+var character: FighterData
 var arena: Arena
+var _travelling := false
 var hud := Hud.new()
+var _scaler := ResolutionScaler.new()
 var _music := AudioStreamPlayer.new()
 
 func _ready() -> void:
 	Controls.register()
 	add_child(hud)
+	add_child(_scaler)
 	_start_music()
-	enter(HubMode.new())
+	_choose_character()
+
+func _choose_character() -> void:
+	var picker := CharacterPicker.new()
+	picker.picked.connect(func(choice: FighterData) -> void:
+		character = choice
+		picker.queue_free()
+		enter(HubMode.new()))
+	add_child(picker)
+	hud.reveal()
 
 func _start_music() -> void:
 	var song: AudioStreamWAV = load("res://assets/sfx/music.wav")
@@ -24,23 +36,28 @@ func _start_music() -> void:
 
 ## Leaves the current area and opens a new one with the given rules.
 func enter(mode: GameMode) -> void:
+	if _travelling:
+		return
+	_travelling = true
 	hud.show_loading(mode.title())
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if arena:
 		arena.free()
-	mode.hero = chosen_hero
+	mode.hero = character
 	mode.travel_requested.connect(enter)
-	mode.hero_chosen.connect(func(hero: FighterData) -> void: chosen_hero = hero)
 	arena = Arena.create(mode)
 	add_child(arena)
+	await Rehearsal.start(arena).finished
 	hud.watch(arena)
+	_scaler.restart_measuring()
+	_travelling = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed:
+	elif arena and event is InputEventMouseButton and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event.is_action_pressed("leave") and arena and not arena.mode is HubMode:
 		enter(HubMode.new())
