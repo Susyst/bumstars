@@ -1,0 +1,15 @@
+"""Builds the models without bones: assets/weapons/*.glb and assets/props/*.glb. Usage: python3 build_things.py [name ...]"""
+import sys
+from pathlib import Path
+
+from props import PROPS
+from weapons import WEAPONS
+
+ASSETS = Path(__file__).parents[2] / "assets"
+
+if __name__ == "__main__":
+    for folder, recipes in (("weapons", WEAPONS), ("props", PROPS)):
+        (ASSETS / folder).mkdir(exist_ok=True)
+        for name, recipe in recipes.items():
+            if not sys.argv[1:] or name in sys.argv[1:]:
+                print(recipe().save(ASSETS / folder / f"{name}.glb"))
