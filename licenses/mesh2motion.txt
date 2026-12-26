@@ -1,0 +1,1 @@
+The fighter animations come from Mesh2Motion (https://github.com/Mesh2Motion/mesh2motion-app) and are CC0 (public domain).
