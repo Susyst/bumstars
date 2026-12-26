@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://src/combat/ranged_weapon.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/weapons/pulse_rifle.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/weapons/bolt.glb" id="4"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Pulse rifle"
+behaviour = ExtResource("2")
+prop = ExtResource("3")
+stance = "rifle_idle"
+run = "rifle_run"
+animations = Array[String](["rifle_fire"])
+projectile = ExtResource("4")
+damage = 8.0
+knockback = 1.0
+seconds_per_attack = 0.24
+windup = 0.03
+projectile_speed = 62.0
+preferred_range = 16.0

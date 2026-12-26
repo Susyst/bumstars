@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FighterData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/fighter_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/fighters/nova.glb" id="2"]
+[ext_resource type="Resource" path="res://data/weapons/plasma_launcher.tres" id="3"]
+[ext_resource type="Script" path="res://src/combat/supers/orbital_strike.gd" id="4"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Nova"
+role = "Blaster"
+blurb = "Exploding plasma shots\nSuper: orbital strike"
+model = ExtResource("2")
+weapon = ExtResource("3")
+super_script = ExtResource("4")
+max_health = 155.0
+speed = 6.4

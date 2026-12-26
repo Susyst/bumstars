@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FighterData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/fighter_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/fighters/zip.glb" id="2"]
+[ext_resource type="Resource" path="res://data/weapons/pulse_rifle.tres" id="3"]
+[ext_resource type="Script" path="res://src/combat/supers/bolt_fan.gd" id="4"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Zip"
+role = "Gunner"
+blurb = "Rapid pulse rifle, fast feet\nSuper: bolt fan"
+model = ExtResource("2")
+weapon = ExtResource("3")
+super_script = ExtResource("4")
+max_health = 165.0
+speed = 7.2

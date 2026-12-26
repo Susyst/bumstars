@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FighterData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/fighter_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/fighters/titan.glb" id="2"]
+[ext_resource type="Resource" path="res://data/weapons/wrecking_hammer.tres" id="3"]
+[ext_resource type="Script" path="res://src/combat/supers/ground_slam.gd" id="4"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Titan"
+role = "Boss"
+model = ExtResource("2")
+weapon = ExtResource("3")
+super_script = ExtResource("4")
+max_health = 620.0
+speed = 4.6
+model_scale = 1.55
+super_charge_per_second = 11.0
