@@ -2,7 +2,8 @@ shader_type spatial;
 // Spectators: painted like everything else, but shirts (marked by their surface number, see data/paints.json) take the colour of each instance. They bounce as they cheer.
 
 uniform int shirt_surface;
-uniform vec4 shade_tint : source_color = vec4(0.42, 0.48, 0.70, 1.0);
+uniform vec4 shade_tint : source_color = vec4(0.52, 0.50, 0.78, 1.0);
+const float brush = 0.0;
 varying vec3 shirt;
 varying float shine;
 varying float metalness;

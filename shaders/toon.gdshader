@@ -12,7 +12,7 @@ uniform vec4 looks[SURFACES];    // gloss, metal, glow, wear
 uniform vec4 grains[SURFACES];   // which channel of the grain texture
 uniform vec4 grain_fit[SURFACES];  // tiles per metre, bump, how patchy with dirt, how dark in hollows
 uniform sampler2D grain : repeat_enable, filter_linear_mipmap_anisotropic;
-uniform vec4 shade_tint : source_color = vec4(0.40, 0.46, 0.68, 1.0);
+uniform vec4 shade_tint : source_color = vec4(0.50, 0.46, 0.74, 1.0);
 uniform vec4 sky_light : source_color = vec4(0.62, 0.76, 1.0, 1.0);
 uniform vec4 ground_light : source_color = vec4(0.50, 0.47, 0.50, 1.0);
 uniform float ambient = 0.4;
@@ -29,6 +29,7 @@ varying float cavity;
 varying flat int surface;
 varying float shine;
 varying float metalness;
+varying float brush;
 
 void vertex() {
 	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -85,12 +86,13 @@ void fragment() {
 	float dirt = broad.a;
 	shine = look.x;
 	metalness = look.y;
+	brush = painted ? (dirt - 0.5) * 0.22 : 0.0;
 
 	// Hollows are dark and dirty, exposed edges are worn down to bright metal.
 	float hollow = smoothstep(0.5, 0.05, cavity) * fit.w;
-	color *= 1.0 + (height - 0.5) * 0.55 * min(fit.y + 0.3, 1.0) * (0.35 + close * 0.65);
+	color *= 1.0 + (height - 0.5) * 0.55 * min(fit.y + 0.08, 1.0) * (0.35 + close * 0.65);
 	color *= 1.0 + (dirt - 0.5) * 0.6 * fit.z;
-	color *= mix(vec3(1.0), vec3(0.42, 0.40, 0.48), hollow * (1.0 - look.z));
+	color *= mix(vec3(1.0), vec3(0.62, 0.50, 0.66), hollow * (1.0 - look.z));
 	float worn = smoothstep(0.62, 0.80, cavity + (dirt - 0.5) * 0.3 + (height - 0.5) * 0.25) * look.w;
 	color = mix(color, vec3(0.50, 0.52, 0.56), worn * 0.8);
 	shine = mix(shine, 0.7, worn * 0.7) * (1.0 - hollow * 0.6) * (0.75 + height * 0.5);
@@ -106,14 +108,14 @@ void fragment() {
 	mirror = mix(mirror, ground_light.rgb * 0.8, smoothstep(-0.05, -0.6, bounce.y));
 	float edge_on = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
 	// Outlined models catch a little extra light on their outline, so that fighters stand out against dark streets.
-	float rim = rim_light ? smoothstep(0.35, 1.0, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * (world_normal.y * 0.4 + 0.6) : 0.0;
-	around += sky_light.rgb * (0.06 + rim * 0.55) * open * float(painted);
+	float rim = rim_light ? smoothstep(0.62, 0.70, 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * smoothstep(-0.1, 0.3, world_normal.y) : 0.0;
+	around += sky_light.rgb * 0.06 * open * float(painted);
 	vec3 reflection = mirror * mix(vec3(0.05 + edge_on * 0.35), color * 1.3 + edge_on * 0.25, metalness) * shine * open;
 
 	ALBEDO = color * (1.0 - look.z);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
-	EMISSION = color * look.z * 1.15 + (color * around * (1.0 - metalness * 0.45) + reflection) * (1.0 - look.z);
+	EMISSION = color * look.z * 1.15 + (color * around * (1.0 - metalness * 0.45) + reflection + sky_light.rgb * (color * 0.6 + 0.12) * rim * open) * (1.0 - look.z);
 }
 
 #include "res://shaders/toon_light.gdshaderinc"

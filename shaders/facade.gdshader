@@ -2,7 +2,8 @@ shader_type spatial;
 // Walls of buildings, with windows drawn by the shader so that a whole skyline is one mesh.
 // COLOR is the wall paint, its alpha the window style. UV is metres along and up the wall, UV2.x a number per building.
 
-uniform vec4 shade_tint : source_color = vec4(0.42, 0.48, 0.70, 1.0);
+uniform vec4 shade_tint : source_color = vec4(0.52, 0.50, 0.78, 1.0);
+const float brush = 0.0;
 uniform vec4 glass_bright : source_color = vec4(0.62, 0.84, 0.97, 1.0);
 uniform vec4 glass_deep : source_color = vec4(0.24, 0.47, 0.72, 1.0);
 uniform vec4 lamp_light : source_color = vec4(1.0, 0.86, 0.55, 1.0);
