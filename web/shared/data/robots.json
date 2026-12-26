@@ -1,0 +1,5 @@
+{
+	"archer": {"displayName": "Archer", "model": "archer", "weapon": "robot_bow", "xp": 16, "maxHealth": 40, "speed": 4},
+	"scrapper": {"displayName": "Scrapper", "model": "scrapper", "weapon": "shock_baton", "xp": 12, "maxHealth": 45, "speed": 4.4},
+	"titan": {"displayName": "Titan", "model": "titan", "weapon": "wrecking_hammer", "xp": 150, "maxHealth": 1700, "speed": 4.6, "modelScale": 1.8, "superChargePerSecond": 11, "super": "ground_slam"}
+}

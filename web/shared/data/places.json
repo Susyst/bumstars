@@ -1,0 +1,9 @@
+{
+	"about": "Where the gates in the hub lead. mode is pvp or raid. waves lists how many of each robot come in each wave.",
+	"arena": {"mode": "pvp", "title": "Skyline Arena", "map": "arena", "blurb": "Rooftop stadium with a tower in the middle", "fighters": 12},
+	"lake": {"mode": "pvp", "title": "Mirror Lake", "map": "lake", "blurb": "Forest hills around an island shrine", "fighters": 14},
+	"volcano": {"mode": "pvp", "title": "Magma Crown", "map": "volcano", "blurb": "Black rock, rivers of lava, narrow bridges", "fighters": 12},
+	"docks": {"mode": "pvp", "title": "Cargo Docks", "map": "docks", "blurb": "Stacked containers over open water", "fighters": 12},
+	"street": {"mode": "raid", "title": "Sector 7", "map": "street", "blurb": "Robots have taken the crossing", "boss": "titan", "waves": [{"scrapper": 4}, {"scrapper": 4, "archer": 2}, {"scrapper": 6, "archer": 3}]},
+	"frost": {"mode": "raid", "title": "Frost Station", "map": "frost", "blurb": "A frozen base in the mountains", "boss": "titan", "bonusLevel": 2, "waves": [{"scrapper": 5, "archer": 1}, {"scrapper": 5, "archer": 3}, {"scrapper": 7, "archer": 3}, {"scrapper": 8, "archer": 5}]}
+}

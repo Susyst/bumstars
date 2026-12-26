@@ -1,0 +1,7 @@
+{
+	"about": "The kinds of power cube. stats are for each cube you carry. sides is the shape of its sign. weight is how often a kind drops. instant: heal is a share of full health, super fills that share of the super.",
+	"power": {"name": "POWER", "sides": 6, "color": "#ffd23f", "weight": 40, "stats": {"damage": 0.08, "health": 0.05}},
+	"vital": {"name": "HEALTH", "sides": 16, "color": "#5dff9a", "weight": 22, "stats": {"health": 0.1}, "heal": 0.15},
+	"swift": {"name": "SPEED", "sides": 3, "color": "#59d4ff", "weight": 18, "stats": {"speed": 0.035, "attack_speed": 0.04}},
+	"surge": {"name": "SUPER", "sides": 4, "color": "#c49bff", "weight": 20, "stats": {"super_damage": 0.08, "super_charge": 0.1}, "super": 0.35}
+}

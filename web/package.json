@@ -1,0 +1,27 @@
+{
+  "name": "bumstars",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w server & npm run dev -w client",
+    "check": "tsc --noEmit -p shared && tsc --noEmit -p client && tsc --noEmit -p server",
+    "test": "vitest run",
+    "build": "npm run build -w client",
+    "build:offline": "npm run build:offline -w client",
+    "start": "npm run start -w server"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "^0.188.0",
+    "gltfpack": "^1.3.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.0"
+  }
+}

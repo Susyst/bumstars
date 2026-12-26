@@ -1,0 +1,17 @@
+{
+	"about": "What players can choose in the character creator. bodies are [width, height] compared to normal. dyes says which paints of an outfit follow the main and the second colour.",
+	"outfits": ["knight", "harness", "jacket", "courier"],
+	"bodies": {"Athletic": [1.0, 1.0], "Slim": [0.9, 1.0], "Tall": [0.96, 1.08], "Big": [1.14, 1.03], "Stocky": [1.16, 0.92], "Small": [0.94, 0.88]},
+	"faces": ["bold", "bright", "cool", "patch", "bearded", "visor"],
+	"hair": ["swept", "ponytail", "spiky", "long", "bob", "mane", "buzz"],
+	"skins": ["#ffdcc2", "#ffcfae", "#f0ae7c", "#d08a58", "#a8663f", "#7a4630", "#8fd3c8"],
+	"hair_colors": ["#ffd257", "#f0452a", "#ff5c9e", "#2b2a45", "#6b3f28", "#f2f1ee", "#38c7ff", "#8a5cf0", "#5fd05f"],
+	"colors": ["#2a6df0", "#e5343d", "#ff7a1c", "#ffc62b", "#12bfb0", "#5fd05f", "#8354f0", "#ff5c9e", "#3b4468", "#f2f1ee"],
+	"dyes": {
+		"knight": {"main": ["armor_blue"], "second": ["cloth_red"]},
+		"harness": {"main": ["armor_orange"], "second": ["armor_yellow"]},
+		"jacket": {"main": ["armor_teal"], "second": ["cloth_orange", "armor_orange"]},
+		"courier": {"main": ["cloth_navy"], "second": ["scarf", "armor_lime"]}
+	},
+	"names": ["Crumbs", "Yoink", "Turbo", "Moss", "Biscuit", "Wompus", "Pickle", "Dizzy", "Clonk", "Noodle", "Rook", "Brick", "Nova", "Zip", "Socket", "Waffles", "Glitch", "Pogo"]
+}

@@ -1,0 +1,12 @@
+{
+	"about": "One of these changes the rules of each PvP match. stats go to every fighter, gravity multiplies normal gravity, cubes is how many a crate holds.",
+	"twists": [
+		{"name": "CLASSIC", "note": "No twist this time"},
+		{"name": "MOON BOOTS", "note": "Low gravity, high jumps", "gravity": 0.45},
+		{"name": "CUBE RAIN", "note": "Crates hold three power cubes", "cubes": 3},
+		{"name": "SUPER CHARGED", "note": "Supers fill three times as fast", "stats": {"super_charge": 2.0}},
+		{"name": "GLASS CANNONS", "note": "Everyone hits 50% harder", "stats": {"damage": 0.5}},
+		{"name": "SPEED DEMONS", "note": "Everyone is a quarter faster", "stats": {"speed": 0.25, "attack_speed": 0.15}},
+		{"name": "VAMPIRES", "note": "Hits heal you", "stats": {"life_steal": 0.25}}
+	]
+}

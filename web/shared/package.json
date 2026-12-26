@@ -1,0 +1,2 @@
+{ "name": "@bumstars/shared", "private": true, "type": "module", "exports": { ".": "./src/index.ts" },
+  "dependencies": { "fastnoise-lite": "^1.1.1", "recast-navigation": "^0.44.0" } }

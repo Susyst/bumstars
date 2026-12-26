@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "strict": true, "noUncheckedIndexedAccess": false,
+    "noImplicitOverride": true, "noFallthroughCasesInSwitch": true, "resolveJsonModule": true, "skipLibCheck": true, "allowImportingTsExtensions": true,
+    "noEmit": true, "isolatedModules": true, "esModuleInterop": true, "useDefineForClassFields": true
+  }
+}
