@@ -1,0 +1,15 @@
+[remap]
+
+importer="effekseer.resource"
+type="Resource"
+uid="uid://cjpfvb6nfwkjq"
+path="res://.godot/imported/mt_lightning02.efkmat-3fbf777df6ef23a47492d338d2d91d0c.res"
+
+[deps]
+
+source_file="res://assets/fx/m3/Materials/mt_lightning02.efkmat"
+dest_files=["res://.godot/imported/mt_lightning02.efkmat-3fbf777df6ef23a47492d338d2d91d0c.res"]
+
+[params]
+
+compress=true

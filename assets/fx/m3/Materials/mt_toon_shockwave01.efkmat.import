@@ -1,0 +1,15 @@
+[remap]
+
+importer="effekseer.resource"
+type="Resource"
+uid="uid://m5up61jo2l8q"
+path="res://.godot/imported/mt_toon_shockwave01.efkmat-b7c410051660f00889c48d238018f2b1.res"
+
+[deps]
+
+source_file="res://assets/fx/m3/Materials/mt_toon_shockwave01.efkmat"
+dest_files=["res://.godot/imported/mt_toon_shockwave01.efkmat-b7c410051660f00889c48d238018f2b1.res"]
+
+[params]
+
+compress=true

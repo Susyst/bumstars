@@ -1,0 +1,15 @@
+[remap]
+
+importer="effekseer.resource"
+type="Resource"
+uid="uid://b6djks3b60aiq"
+path="res://.godot/imported/ms_groundAura02.efkmodel-b10df28607af51b7db5534726d2e35c4.res"
+
+[deps]
+
+source_file="res://assets/fx/m3/Meshes/ms_groundAura02.efkmodel"
+dest_files=["res://.godot/imported/ms_groundAura02.efkmodel-b10df28607af51b7db5534726d2e35c4.res"]
+
+[params]
+
+compress=true

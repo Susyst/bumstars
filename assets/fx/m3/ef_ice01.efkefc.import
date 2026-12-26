@@ -1,0 +1,17 @@
+[remap]
+
+importer="effekseer.effect"
+type="Resource"
+uid="uid://bejnclofiuum2"
+path="res://.godot/imported/ef_ice01.efkefc-ba0555f95f05b2b38e1a75f16011799f.res"
+
+[deps]
+
+source_file="res://assets/fx/m3/ef_ice01.efkefc"
+dest_files=["res://.godot/imported/ef_ice01.efkefc-ba0555f95f05b2b38e1a75f16011799f.res"]
+
+[params]
+
+scale=1.0
+data_type=0
+compress=true

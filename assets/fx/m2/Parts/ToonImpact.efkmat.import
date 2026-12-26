@@ -1,0 +1,15 @@
+[remap]
+
+importer="effekseer.resource"
+type="Resource"
+uid="uid://cgmygntycyji0"
+path="res://.godot/imported/ToonImpact.efkmat-863d8563de003cb43b033ab34fb2b72d.res"
+
+[deps]
+
+source_file="res://assets/fx/m2/Parts/ToonImpact.efkmat"
+dest_files=["res://.godot/imported/ToonImpact.efkmat-863d8563de003cb43b033ab34fb2b72d.res"]
+
+[params]
+
+compress=true
