@@ -1,6 +1,6 @@
 """Digital clay: simple shapes that melt into each other, turned into a mesh that already knows its bones.
 
-limb and ball are for bodies, pebble, tube and block for clothes, armour and machines, drawing for details on a face.
+limb and ball are for bodies, pebble, tube and block for clothes, armour and machines, lock for hair, cloth for capes and drawing for details on a face.
 
 Every shape is a function that says how far a point is from its surface, which makes joining and cutting them easy.
 """
@@ -106,6 +106,53 @@ def block(bone, center, half, turn=(0, 0, 0), round=0.02, taper=0.0):
 
     reach = np.linalg.norm(half) * (1 + abs(taper))
     return Lump(bone, distance, center - reach, center + reach)
+
+
+def lock(bone, points, width, thick, outward, tip=0.12):
+    """A chunky strand of hair along a curve through three points, widest near its root and ending in a point."""
+    start, middle, end = (_v(p) for p in points)
+    outward = _v(outward) / np.linalg.norm(outward)
+    steps = np.linspace(0, 1, 9)[:, None]
+    bend = 2 * middle - (start + end) / 2
+    line = (1 - steps) ** 2 * start + 2 * steps * (1 - steps) * bend + steps ** 2 * end
+    size = np.interp(steps[:, 0], [0, 0.35, 1], [0.8, 1, tip])
+
+    def distance(p):
+        nearest = None
+        for i in range(len(line) - 1):
+            along = line[i + 1] - line[i]
+            t = np.clip((p - line[i]) @ along / (along @ along), 0, 1)
+            away = p - line[i] - t[..., None] * along
+            height = away @ outward
+            side = np.linalg.norm(away - height[..., None] * outward, axis=-1)
+            share = size[i] + (size[i + 1] - size[i]) * t
+            # Between an oval and a diamond, which gives each strand a soft ridge.
+            d = (((side / width) ** 1.6 + (np.abs(height) / thick) ** 1.6) ** (1 / 1.6) - share) * min(width, thick)
+            nearest = d if nearest is None else np.minimum(nearest, d)
+        return nearest
+
+    return Lump(bone, distance, line.min(0) - max(width, thick), line.max(0) + max(width, thick))
+
+
+def cloth(bone, a, b, wide_a, wide_b, thick=0.011, wrap=0.05, folds=0.012, waves=2.5):
+    """A hanging strip from a to b, seen from the front. wrap bends its sides forward."""
+    a, b = _v(a), _v(b)
+    down = (b - a)[1:]
+    length = np.linalg.norm(down)
+    down = down / length
+    back = np.array([-down[1], down[0]])
+
+    def distance(p):
+        t = (p[..., 1:] - a[1:]) @ down
+        share = np.clip(t / length, 0, 1)
+        wide = wide_a + (wide_b - wide_a) * share
+        across = (p[..., 0] - a[0] - (b[0] - a[0]) * share) / wide
+        shift = wrap * np.clip(np.abs(across), 0, 1.2) ** 2 + folds * (0.4 + 0.6 * share) * np.cos(across * np.pi * waves)
+        sheet = np.abs((p[..., 1:] - a[1:]) @ back * np.sign(back[1]) - shift) - thick
+        return np.maximum(np.maximum(sheet, (np.abs(across) - 1) * wide), np.maximum(-t, t - length)) * 0.7
+
+    reach = np.array([max(wide_a, wide_b) + 0.02, thick + 0.03, wrap * 1.5 + folds + thick + 0.03])
+    return Lump(bone, distance, np.minimum(a, b) - reach, np.maximum(a, b) + reach)
 
 
 def drawing(bone, outline, near, far):

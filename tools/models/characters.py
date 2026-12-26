@@ -2,8 +2,13 @@
 import numpy as np
 
 from anatomy import SIDES, Sculptor
-from clay import ball, block, limb, pebble, plane, tube
+from clay import ball, block, drawing, limb, pebble, plane, tube
 from head import Head
+
+
+def large_hands(size):
+    """Bigger fists read better from far away. The bones grow with them."""
+    return {finger: size for finger in ("index", "middle", "ring", "pinky", "thumb")}
 
 
 class Character:
@@ -62,151 +67,195 @@ class Character:
 
 
 class Rook(Character):
-    """A shield bearer in white and blue armour, with an open helmet."""
-    proportions = {"upperarm": 1.0, "clavicle": 1.22, "thigh": 1.0, "calf": 1.02, "spine": 1.03}
+    """The knight: swept golden hair, white and blue armour with gold rims, and a red cape."""
+    proportions = {"upperarm": 1.0, "clavicle": 1.3, "head": 0.8, "thigh": 1.07, "calf": 1.08, "spine": 1.0, **large_hands(1.22)}
 
     def build(self):
         at, body = self.at, self.body
-        head = Head(body, 1.16)
-        head.face("skin_tan", jaw=1.08, chin=1.14, brow=1.1, neck=1.12)
-        head.eyes("eye_blue", squint=0.0018)
-        head.brows("hair_brown", 1.35, 0.003)
-        head.mouth("lips", 1.05, 0.85)
-        shell = lambda grow: pebble("head", head.at(0, 0.034, -0.012), np.array([0.1, 0.112, 0.119]) * head.scale + grow, square=2.3)
-        window = [head.block(0, -0.045, 0.12, 0.059, 0.09, 0.085, round=0.035), head.plane(0, -0.075, 0, 0, -1, 0.35)]
-        self.plate([shell(0)], "armor_white", cuts=[shell(-0.016), *window], detail=0.008, keep=0.14)
-        self.plate([shell(0.007)], "armor_blue", cuts=[shell(-0.004), head.plane(0.019, 0, 0, 1, 0, 0), head.plane(-0.019, 0, 0, -1, 0, 0), *window], detail=0.008)
-        self.plate([tube("head", head.at(s * 0.09, 0.004, -0.008), head.at(s * 0.112, 0.004, -0.008), 0.036, 0.03, 0.01) for _, s in SIDES], "armor_blue", detail=0.008)
-        body.torso("cloth_navy", chest=1.1, waist=1.08)
-        ribs = at["spine_03"]
-        collar = ball("spine_03", at["neck_01"] + [0, 0.055, 0.03], [0.105, 0.085, 0.11])
-        self.plate([pebble("spine_03", ribs + [0, 0.045, 0.0], [0.215, 0.145, 0.148], square=2.8), *[pebble("spine_03", ribs + [s * 0.09, 0.065, 0.075], [0.1, 0.075, 0.08], (-6, s * 12, 0), 2.4) for _, s in SIDES]], "armor_white", melt=0.03, cuts=[collar, plane(ribs - [0, 0.07, 0], [0, -1, 0])])
-        self.plate([tube("spine_03", ribs + [0, 0.02, 0.12], ribs + [0, 0.02, 0.17], 0.042, 0.036, 0.01)], "armor_blue")
-        self.add([ball("spine_03", ribs + [0, 0.02, 0.166], [0.026, 0.026, 0.012])], "glow_blue", detail=0.006)
-        self.plate([pebble("spine_01", at["spine_02"] + [0, -0.025, 0.006], [0.142, 0.085, 0.115])], "armor_blue")
-        self.plate([pebble("spine_03", ribs + [0, 0.05, -0.15], [0.13, 0.14, 0.07])], "armor_blue")
-        self.plate([limb("spine_03", ribs + [s * 0.07, 0.0, -0.205], ribs + [s * 0.07, 0.12, -0.2], 0.034, 0.03) for _, s in SIDES], "armor_white")
-        body.trousers("cloth_navy", thick=1.1, end=1.14)
-        self.thigh_plates("armor_white", 1.04)
-        self.plate([pebble("pelvis", at["pelvis"] + [s * 0.145, 0.0, 0.01], [0.035, 0.085, 0.08], (0, 0, s * 12)) for _, s in SIDES], "armor_blue")
-        body.belt("leather_dark", "brass", width=0.158, depth=0.13)
+        hair = "hair_blond"
+        head = Head(body, 1.36)
+        head.face("skin_tan", jaw=1.06, chin=1.12, brow=1.05, neck=1.15)
+        head.eyes("eye_blue", "eye_blue_light", 1.12, 0.86, tilt=0.0045)
+        head.brows("hair_gold_dark", 1.6, 0.0065, -0.001)
+        head.smirk(1.35)
+        head.scalp(hair)
+        head.hair(hair, [
+            ((-0.02, 0.095, 0.062), (0.012, 0.142, 0.055), (0.062, 0.168, 0.0), 0.034, 0.022), ((-0.045, 0.09, 0.05), (-0.05, 0.14, 0.03), (-0.035, 0.175, -0.03), 0.034, 0.022),
+            ((0.03, 0.095, 0.055), (0.065, 0.125, 0.04), (0.108, 0.135, -0.01), 0.03, 0.02), ((0.0, 0.11, 0.01), (0.01, 0.15, -0.03), (0.02, 0.165, -0.1), 0.046, 0.026),
+            ((-0.055, 0.075, 0.0), (-0.092, 0.1, -0.03), (-0.115, 0.115, -0.085), 0.036, 0.022), ((0.06, 0.07, 0.0), (0.097, 0.085, -0.035), (0.122, 0.085, -0.095), 0.036, 0.022),
+            ((0.0, 0.07, -0.08), (0.0, 0.08, -0.13), (0.01, 0.045, -0.185), 0.05, 0.026), ((-0.045, 0.03, -0.08), (-0.06, 0.02, -0.115), (-0.075, -0.03, -0.145), 0.036, 0.022), ((0.045, 0.03, -0.08), (0.06, 0.015, -0.115), (0.08, -0.04, -0.14), 0.036, 0.022),
+            ((-0.02, 0.092, 0.068), (-0.045, 0.082, 0.098), (-0.068, 0.045, 0.092), 0.018, 0.011), ((0.077, 0.04, 0.03), (0.086, 0.005, 0.034), (0.08, -0.035, 0.038), 0.014, 0.009), ((-0.077, 0.04, 0.03), (-0.086, 0.005, 0.034), (-0.08, -0.035, 0.038), 0.014, 0.009)])
+        body.torso("cloth_navy", chest=1.1, waist=0.96)
+        ribs, neck = at["spine_03"], at["neck_01"]
+        collar = ball("spine_03", neck + [0, 0.075, 0.03], [0.105, 0.085, 0.115])
+        # One flat wedge, so that the chest never reads as two halves.
+        chest = lambda grow: [block("spine_03", ribs + [0, 0.05, 0.004], np.array([0.196, 0.135, 0.135]) + grow, round=0.06, taper=-0.24)]
+        waistline = lambda drop: plane(ribs - [0, drop, 0], [0, -1, 0])
+        self.plate(chest(0), "armor_white", melt=0.05, cuts=[collar, waistline(0.055)])
+        self.plate(chest(0.007), "gold", melt=0.05, cuts=[collar, waistline(0.066), plane(ribs - [0, 0.043, 0], [0, 1, 0])])
+        self.plate([block("spine_03", ribs + [0, 0.085, 0.135], [0.036, 0.036, 0.014], (-6, 0, 45), round=0.007)], "gold", detail=0.007)
+        self.add([block("spine_03", ribs + [0, 0.085, 0.147], [0.024, 0.024, 0.012], (-6, 0, 45), round=0.006)], "glow_blue", detail=0.006)
+        self.plate([block("spine_01", at["spine_02"] + [0, -0.02, 0.008], [0.118, 0.075, 0.098], round=0.05)], "armor_blue")
+        body.cape("cloth_red", "cloth_red_dark", 0.2, 0.33, 0.86, back=0.15)
+        self.plate([limb("spine_03", neck + [s * 0.05, 0.03, -0.09], neck + [s * 0.15, -0.0, -0.05], 0.036, 0.03) for _, s in SIDES], "cloth_red", melt=0.03)
+        body.trousers("cloth_navy", thick=1.0, end=1.14)
+        self.thigh_plates("armor_white", 0.98)
+        self.plate([block("pelvis", at["pelvis"] + [s * 0.135, -0.035, 0.012], [0.026, 0.095, 0.085], (0, 0, s * 16), round=0.022) for _, s in SIDES], "armor_blue")
+        body.belt("leather_dark", "gold", width=0.148, depth=0.13)
         body.sleeves("cloth_navy", thick=1.12, end=1.35)
-        self.shoulder_caps("armor_white", "armor_blue", 1.18)
-        self.forearm_guards("armor_white", "armor_blue", 1.18)
-        body.hands("armor_dark", thick=1.18)
-        body.boots("armor_white", "armor_dark", thick=1.14, top=1.75)
-        self.shin_guards("armor_white", "armor_blue", 1.08)
+        self.shoulder_caps("armor_white", "gold", 1.5, 0.045)
+        self.forearm_guards("armor_white", "gold", 1.42)
+        body.hands("armor_blue", thick=1.42)
+        body.boots("armor_white", "armor_blue", thick=1.36, top=1.7, toe_cap="armor_blue")
+        self.shin_guards("armor_white", "gold", 1.24)
 
 
 class Brick(Character):
-    """A scrapyard strongman: huge arms, a red mohawk and a short beard."""
-    proportions = {"upperarm": 1.06, "lowerarm": 1.04, "clavicle": 1.3, "spine": 1.06, "thigh": 0.97, "calf": 0.97}
+    """The scrapyard strongman: a blazing mane and beard, huge arms and rocket gauntlets."""
+    proportions = {"upperarm": 1.12, "lowerarm": 1.1, "clavicle": 1.75, "spine": 1.06, "head": 0.5, "thigh": 0.96, "calf": 0.98, **large_hands(1.18)}
 
     def build(self):
         at, body = self.at, self.body
         skin, hair = "skin_brown", "hair_red"
-        head = Head(body, 1.18)
-        head.face(skin, jaw=1.18, chin=1.3, brow=1.25, nose=1.22, neck=1.45)
-        head.eyes("eye_amber", 0.95, squint=0.0025)
-        head.brows(hair, 1.6, 0.0045)
-        head.mouth("lips", 1.05, 1.1)
-        # One solid crest of hair, and a trimmed beard that follows the jaw.
-        self.add([pebble("head", head.at(0, 0.098, -0.012), np.array([0.021, 0.088, 0.112]) * head.scale, (-12, 0, 0), 2.3)], hair, detail=0.007, keep=0.14)
-        head.layer(hair, 0.0045, [head.plane(0, -0.05, 0.06, 0, 1, 0.32), head.plane(0, 0, -0.012, 0, 0, -1), head.ball(0, -0.066, 0.1, 0.027, 0.0125, 0.03)])
-        self.add([head.limb((0, -0.0545, 0.0985), (s * 0.026, -0.061, 0.0895), 0.0052, 0.0042) for _, s in SIDES], hair, melt=0.004, detail=0.004)
-        body.torso(skin, chest=1.3, waist=1.16, depth=1.12, muscles=True, neck_width=0.084)
-        between, beside = block("pelvis", at["spine_03"], [0.096, 1, 1], round=0.0), [plane([s * 0.14, 0, 0], [s, 0, 0]) for _, s in SIDES]
-        body.torso("leather_dark", chest=1.3, waist=1.16, depth=1.12, grow=0.011, low=0.12, cuts=[between, *beside], muscles=True)
-        body.trousers("cloth_navy", thick=1.2, puff=0.03, end=1.62)
-        body.knee_pads("armor_orange", 1.35, 0.022)
-        body.belt("leather_dark", "brass", width=0.168, depth=0.14, height=0.05)
-        body.bare_arms(skin, thick=1.5)
-        self.forearm_guards("armor_orange", "armor_dark", 1.4)
-        self.shoulder_caps("armor_orange", "armor_dark", 1.12, 0.045, "l")
-        body.hands("leather_dark", thick=1.42)
-        body.boots("brown", "rubber", thick=1.3, top=1.5, trim="armor_orange")
+        head = Head(body, 1.3)
+        head.face(skin, jaw=1.2, chin=1.35, brow=1.25, nose=1.25, neck=1.75)
+        head.eyes("eye_amber", "eye_amber_light", 1.08, 0.72, tilt=0.002)
+        head.brows(hair, 2.0, 0.01, -0.004)
+        # A mane that stands up like fire, and a beard in five chunks.
+        head.scalp(hair, 0.012, 0.056)
+        flames = [((0, 0.1, 0.05), (0.005, 0.165, 0.075), (0.02, 0.235, 0.07), 0.04, 0.026), ((0, 0.115, 0.0), (0, 0.19, -0.01), (-0.01, 0.265, -0.04), 0.05, 0.034), ((0, 0.1, -0.05), (0, 0.17, -0.1), (0, 0.215, -0.18), 0.052, 0.034), ((0, 0.04, -0.09), (0, 0.075, -0.16), (0, 0.075, -0.24), 0.052, 0.03), ((0, -0.02, -0.08), (0, -0.02, -0.14), (0, -0.05, -0.2), 0.05, 0.028)]
+        for s in (-1, 1):
+            flames += [((s * 0.035, 0.095, 0.045), (s * 0.06, 0.15, 0.06), (s * 0.075, 0.215, 0.04), 0.036, 0.024), ((s * 0.055, 0.085, 0.01), (s * 0.1, 0.135, 0.005), (s * 0.135, 0.19, -0.03), 0.042, 0.026), ((s * 0.07, 0.05, -0.02), (s * 0.12, 0.075, -0.045), (s * 0.165, 0.1, -0.095), 0.042, 0.026),
+                       ((s * 0.07, 0.0, -0.035), (s * 0.11, -0.0, -0.075), (s * 0.145, -0.015, -0.135), 0.04, 0.024), ((s * 0.04, 0.08, -0.06), (s * 0.075, 0.14, -0.1), (s * 0.095, 0.17, -0.17), 0.042, 0.026)]
+        head.hair(hair, flames)
+        head.layer(hair, 0.008, [head.plane(0, -0.046, 0.06, 0, 1, 0.42), head.plane(0, 0, -0.004, 0, 0, -1), head.ball(0, -0.066, 0.104, 0.031, 0.0155, 0.04)])
+        head.hair(hair, [((0, -0.085, 0.075), (0, -0.112, 0.092), (0, -0.155, 0.086), 0.026, 0.018), *[((s * 0.028, -0.08, 0.066), (s * 0.038, -0.112, 0.074), (s * 0.04, -0.148, 0.062), 0.024, 0.017) for s in (-1, 1)], *[((s * 0.058, -0.05, 0.035), (s * 0.072, -0.088, 0.036), (s * 0.08, -0.122, 0.018), 0.026, 0.016) for s in (-1, 1)],
+                         *[((0, -0.047, 0.1), (s * 0.02, -0.049, 0.101), (s * 0.047, -0.062, 0.082), 0.0085, 0.008) for s in (-1, 1)]])
+        head.grin(1.05, 1.0)
+        ribs, neck = at["spine_03"], at["neck_01"]
+        body.torso(skin, chest=1.62, waist=1.06, depth=0.95)
+        self.add([limb("spine_03", neck + [s * 0.05, 0.06, -0.01], at[f"upperarm_{side}"] + [-s * 0.03, 0.045, -0.01], 0.075, 0.07) for side, s in SIDES], skin, melt=0.05)
+        # A sleeveless top covers the chest: wide straps, with the emblem of a rocket flame.
+        neckline = [ball("spine_03", neck + [0, 0.035, 0.06], [0.115, 0.13, 0.2]), *[plane([s * 0.185, 0, 0], [s, 0, 0.0]) for _, s in SIDES]]
+        body.torso("cloth_black", chest=1.62, waist=1.06, depth=0.95, grow=0.012, low=0.1, cuts=neckline)
+        front = ribs[2] + 0.156
+        flame = [(0, -0.055), (0.05, -0.02), (0.045, 0.03), (0.024, 0.012), (0.0, 0.07), (-0.024, 0.012), (-0.045, 0.03), (-0.05, -0.02)]
+        self.add([drawing("spine_03", np.array(flame) * 0.95 + ribs[:2] + [0, -0.012], front - 0.06, front + 0.012)], "armor_yellow", detail=0.007, keep=0.2)
+        body.trousers("cloth_navy", thick=1.14, puff=0.012, end=1.5)
+        body.belt("leather_dark", "gold", width=0.166, depth=0.15, height=0.055)
+        self.plate([block("pelvis", at["pelvis"] + [0, 0.05, 0.146], [0.052, 0.038, 0.016], round=0.012)], "gold", detail=0.008)
+        body.bare_arms(skin, thick=1.72)
+        for side, s in SIDES:   # rocket gauntlets
+            bone, point = f"lowerarm_{side}", body.along_arm(side)
+            self.plate([tube(bone, point(1.28), point(1.98), 0.098, 0.122, 0.022)], "armor_orange")
+            body.band(bone, point(1.24), point(1.36), 0.106, "armor_dark")
+            body.band(bone, point(1.84), point(2.0), 0.13, "armor_yellow")
+            self.plate([tube(bone, point(1.5) + [0, 0.1, dz], point(1.86) + [0, 0.112, dz], 0.03, 0.036, 0.008) for dz in (-0.036, 0.036)], "armor_dark")
+        self.shoulder_caps("armor_orange", "armor_yellow", 1.62, 0.055, "l")
+        spot = at["upperarm_l"]
+        self.plate([limb("upperarm_l", spot + [0.05 + 0.055 * i, 0.15 - 0.035 * i, 0], spot + [0.075 + 0.085 * i, 0.235 - 0.045 * i, 0], 0.03, 0.004) for i in range(3)], "armor_white")
+        body.hands("leather_dark", thick=1.85)
+        body.boots("brown", "armor_dark", thick=1.62, top=1.4, trim="armor_orange", toe_cap="armor_orange")
+        body.knee_pads("armor_orange", 1.4, 0.016)
 
 
 class Nova(Character):
-    """An engineer with a ponytail, goggles and a cropped jacket."""
-    proportions = {"spine": 0.95, "clavicle": 0.86, "upperarm": 0.94, "lowerarm": 0.96, "thigh": 1.03, "calf": 1.02}
+    """The engineer: a giant pink ponytail, goggles, a cropped flight jacket and big boots."""
+    proportions = {"spine": 0.93, "clavicle": 0.84, "upperarm": 0.94, "lowerarm": 0.96, "thigh": 1.08, "calf": 1.08, **large_hands(1.12)}
 
     def build(self):
         at, body = self.at, self.body
         skin, hair = "skin_light", "hair_pink"
-        head = Head(body, 1.13)
-        head.face(skin, jaw=0.9, chin=0.86, brow=0.72, nose=0.82, neck=0.8)
-        head.eyes("eye_teal", 1.18, 0.0035, 1.35)
-        head.brows(hair, 0.8, 0.0, 0.004)
-        head.mouth("lips", 0.88, 1.25, 0.0018)
-        face = [head.block(0, -0.052, 0.11, 0.064, 0.105, 0.085, round=0.045)]
-        self.add([head.ball(0, 0.044, -0.017, 0.092, 0.098, 0.108), head.ball(0, -0.005, -0.045, 0.082, 0.075, 0.07)], hair, melt=0.03, cuts=[*face, head.plane(0, -0.055, 0, 0, -1, -0.2)], detail=0.008, keep=0.14)
-        # A fringe swept to one side, a lock by each ear and the ponytail: a few large, smooth shapes.
-        fringe = [((0.04, 0.115, 0.055), (-0.03, 0.075, 0.1), 0.024, 0.018), ((-0.03, 0.075, 0.1), (-0.075, 0.025, 0.077), 0.018, 0.006), ((0.045, 0.11, 0.055), (0.082, 0.03, 0.066), 0.022, 0.007)]
-        self.add([head.limb(a, b, ra, rb) for a, b, ra, rb in fringe], hair, melt=0.022, detail=0.007, keep=0.14)
-        self.add([head.limb((s * 0.082, 0.03, 0.04), (s * 0.078, -0.075, 0.052), 0.014, 0.004) for _, s in SIDES], hair, detail=0.006)
-        tail = [((0, 0.095, -0.1), (0, 0.105, -0.16), 0.022, 0.036), ((0, 0.105, -0.16), (0, 0.02, -0.215), 0.036, 0.04), ((0, 0.02, -0.215), (0, -0.13, -0.2), 0.04, 0.007)]
-        self.add([head.limb(a, b, ra, rb) for a, b, ra, rb in tail], hair, melt=0.03, detail=0.01)
-        self.plate([tube("head", head.at(0, 0.093, -0.098), head.at(0, 0.099, -0.124), 0.031, 0.031, 0.008)], "armor_orange", detail=0.007)
-        self.add([head.ball(0, 0.062, -0.013, 0.098, 0.09, 0.114)], "leather_dark", cuts=[head.plane(0, 0.094, 0.08, 0, 1, 0.45), head.plane(0, 0.072, 0.08, 0, -1, -0.45)], detail=0.007)
+        head = Head(body, 1.42)
+        head.face(skin, jaw=0.86, chin=0.8, brow=0.6, nose=0.75, neck=0.82)
+        head.eyes("eye_teal", "eye_teal_light", 1.14, 1.32, 0.004, 1.15)
+        head.brows("hair_pink_dark", 0.8, 0.001, 0.007)
+        head.grin(0.72, 0.85)
+        head.scalp(hair, 0.012, 0.054, 0.02)
+        head.hair(hair, [
+            ((0.03, 0.105, 0.06), (-0.025, 0.09, 0.105), (-0.078, 0.022, 0.088), 0.03, 0.015), ((0.035, 0.105, 0.06), (0.068, 0.082, 0.085), (0.09, 0.015, 0.07), 0.026, 0.014), ((0.02, 0.105, 0.068), (0.012, 0.085, 0.107), (0.018, 0.045, 0.114), 0.017, 0.01),
+            *[((s * 0.078, 0.045, 0.034), (s * 0.095, -0.02, 0.045), (s * 0.074, -0.105, 0.062), 0.022, 0.012) for s in (-1, 1)]])
+        tail = [((0, 0.125, -0.085), (0.02, 0.215, -0.17), (0.05, 0.13, -0.33), 0.056, 0.04), ((0.0, 0.12, -0.095), (0.0, 0.16, -0.23), (-0.02, -0.03, -0.35), 0.064, 0.05), ((0, 0.11, -0.095), (-0.015, 0.1, -0.2), (0.03, -0.17, -0.25), 0.06, 0.046), ((0, 0.12, -0.08), (-0.06, 0.18, -0.16), (-0.1, 0.07, -0.29), 0.042, 0.03)]
+        head.hair(hair, tail)
+        self.plate([tube("head", head.at(0, 0.112, -0.076), head.at(0, 0.128, -0.112), 0.04, 0.043, 0.01)], "armor_teal", detail=0.008)
+        # Goggles pushed up on the hair.
+        strap = head.ball(0, 0.05, -0.01, 0.103, 0.1, 0.117)
+        self.add([strap], "leather_dark", cuts=[head.plane(0, 0.105, 0.08, 0, 1, 0.45), head.plane(0, 0.078, 0.08, 0, -1, -0.45)], detail=0.008)
         for _, s in SIDES:
-            a, b = head.at(s * 0.035, 0.08, 0.085), head.at(s * 0.038, 0.09, 0.122)
-            self.plate([tube("head", a, b, 0.034, 0.031, 0.008)], "armor_white", detail=0.007)
-            self.add([ball("head", b, [0.024, 0.024, 0.008], (-14, 0, 0))], "glow_yellow", detail=0.005)
-        body.torso("cloth_black", chest=0.82, waist=0.78, bust=0.86)
-        body.trousers("cloth_grey", thick=0.92)
-        body.knee_pads("armor_teal", 0.95)
+            a, b = head.at(s * 0.038, 0.096, 0.085), head.at(s * 0.042, 0.11, 0.128)
+            self.plate([tube("head", a, b, 0.05, 0.046, 0.01)], "armor_white", detail=0.008)
+            self.add([ball("head", b, [0.037, 0.037, 0.01], (-16, 0, 0))], "glow_yellow", detail=0.006)
+        body.torso("cloth_black", chest=0.84, waist=0.7, bust=0.84)
+        body.trousers("cloth_black", thick=0.9)
+        body.trousers("armor_teal", thick=1.04, end=0.42, puff=0.0)
+        for side, s in SIDES:   # a light stripe down each leg
+            hip, knee = at[f"thigh_{side}"], at[f"calf_{side}"]
+            self.body.band(f"thigh_{side}", hip * 0.6 + knee * 0.4, hip * 0.54 + knee * 0.46, 0.092, "cloth_orange")
         ribs, neck = at["spine_03"], at["neck_01"]
-        opening = [block("spine_03", ribs + [0, 0.0, 0.17], [0.045, 0.4, 0.14], round=0.02)]
-        body.torso("cloth_white", chest=0.97, waist=1.0, bust=0.9, grow=0.018, low=0.33, cuts=opening + [ball("spine_03", neck + [0, 0.05, 0.02], [0.078, 0.07, 0.085])])
-        body.torso("cloth_orange", chest=0.98, waist=1.04, grow=0.022, low=0.3, high=0.38, shoulders=False, cuts=opening)
-        self.add([limb("spine_03", neck + [s * 0.055, 0.035, -0.055], neck + [s * 0.088, 0.028, 0.03], 0.027, 0.027) for _, s in SIDES] + [limb("spine_03", neck + [s * 0.088, 0.028, 0.03], neck + [s * 0.056, -0.055, 0.092], 0.027, 0.02) for _, s in SIDES] + [limb("spine_03", neck + [-0.055, 0.035, -0.055], neck + [0.055, 0.035, -0.055], 0.027, 0.027)], "cloth_orange", melt=0.02, detail=0.009)
-        body.sleeves("cloth_white", thick=1.1, end=1.75, puff=0.024, hem="cloth_orange")
-        self.shoulder_caps("armor_teal", "armor_dark", 0.8, 0.026)
-        body.hands("leather_dark", thick=0.96)
-        body.belt("leather_dark", "brass", width=0.132, depth=0.11, height=0.035)
-        body.pouch("pelvis", at["pelvis"] + [0.132, 0.0, 0.03], [0.026, 0.045, 0.045], "brown", (0, 0, 6))
-        self.plate([pebble("spine_03", ribs + [0, 0.02, -0.14], [0.092, 0.115, 0.06])], "armor_teal")
-        self.add([ball("spine_03", ribs + [0, 0.045, -0.194], [0.032, 0.032, 0.012])], "glow_yellow", detail=0.007)
-        body.boots("leather_dark", "rubber", thick=1.04, top=1.45, trim="cloth_orange", toe_cap="armor_teal")
+        opening = [block("spine_03", ribs + [0, 0.0, 0.17], [0.05, 0.4, 0.14], round=0.02)]
+        body.torso("cloth_white", chest=1.0, waist=1.02, bust=0.92, grow=0.022, low=0.42, cuts=opening + [ball("spine_03", neck + [0, 0.05, 0.02], [0.085, 0.08, 0.09])])
+        body.torso("cloth_orange", chest=1.02, waist=1.08, bust=0.94, grow=0.028, low=0.4, high=0.5, shoulders=False, cuts=opening)
+        # The stand-up collar.
+        self.plate([tube("spine_03", neck + [0, -0.045, 0.0], neck + [0, 0.075, 0.012], 0.1, 0.128, 0.014)], "cloth_orange", cuts=[tube("spine_03", neck + [0, -0.06, 0.0], neck + [0, 0.12, 0.012], 0.086, 0.116, 0.004), block("spine_03", neck + [0, 0.03, 0.14], [0.055, 0.2, 0.1], round=0.02)], detail=0.01)
+        body.sleeves("cloth_white", thick=1.22, end=1.7, puff=0.045, hem="cloth_orange")
+        self.shoulder_caps("armor_teal", "armor_white", 0.98, 0.03)
+        body.hands("leather_dark", thick=1.16)
+        body.belt("leather_dark", "gold", width=0.148, depth=0.128, height=0.06)
+        body.pouch("pelvis", at["pelvis"] + [0.14, -0.01, 0.03], [0.034, 0.055, 0.052], "armor_orange", (0, 0, 8))
+        self.plate([block("spine_03", ribs + [0, 0.02, -0.155], [0.1, 0.12, 0.06], round=0.035)], "armor_teal")
+        self.plate([tube("spine_03", ribs + [s * 0.07, -0.13, -0.19], ribs + [s * 0.07, 0.1, -0.19], 0.042, 0.042, 0.02) for _, s in SIDES], "armor_white")
+        self.add([ball("spine_03", ribs + [0, 0.045, -0.214], [0.036, 0.036, 0.014])], "glow_yellow", detail=0.007)
+        body.boots("armor_white", "armor_orange", thick=1.38, top=1.42, trim="armor_teal", toe_cap="armor_teal")
+        body.knee_pads("armor_teal", 0.98)
 
 
 class Zip(Character):
-    """A street courier with short swept hair, a visor and a high collar."""
-    proportions = {"spine": 0.98, "clavicle": 0.98, "thigh": 1.05, "calf": 1.06, "upperarm": 0.98}
+    """The street courier: spiky hair with bright tips, a glowing visor and a long scarf."""
+    proportions = {"spine": 0.96, "clavicle": 1.06, "thigh": 1.1, "calf": 1.12, "upperarm": 1.0, **large_hands(1.2)}
 
     def build(self):
         at, body = self.at, self.body
-        head = Head(body, 1.14)
-        head.face("skin_tan", jaw=1.0, chin=1.0, neck=0.95)
-        head.brows("hair_black", 1.1, 0.002)
-        head.mouth("lips", 1.0, 0.9, 0.0025)
-        face = [head.block(0, -0.05, 0.115, 0.066, 0.103, 0.085, round=0.04)]
-        head.layer("hair_black", 0.007, [*face, head.plane(0, -0.03, 0, 0, -1, -0.5)])
-        quiff = [((-0.035, 0.105, 0.045), (0.05, 0.12, 0.062), 0.03, 0.022), ((-0.03, 0.115, 0.0), (0.05, 0.125, 0.01), 0.034, 0.026), ((-0.03, 0.1, -0.05), (0.04, 0.105, -0.05), 0.036, 0.03)]
-        self.add([head.limb(a, b, ra, rb) for a, b, ra, rb in quiff], "hair_black", melt=0.06, detail=0.009, keep=0.12)
-        # The visor wraps around the eyes.
-        self.plate([head.block(0, 0.002, 0.036, 0.0865, 0.025, 0.074, round=0.022)], "armor_dark", detail=0.007, keep=0.16)
-        self.add([head.block(0, 0.002, 0.041, 0.083, 0.015, 0.074, round=0.0148)], "glow_blue", detail=0.006, cuts=[head.plane(0, 0, 0.05, 0, 0, -1)], keep=0.16)
-        body.torso("cloth_navy", chest=1.0, waist=1.0, grow=0.008)
+        hair, tips = "hair_black", "armor_lime"
+        head = Head(body, 1.38)
+        head.face("skin_tan", jaw=0.98, chin=0.98, neck=1.0)
+        head.smirk(1.35, -1.0)
+        head.scalp(hair)
+        spikes = [((0.0, 0.1, 0.06), (0.035, 0.135, 0.09), (0.08, 0.15, 0.1), 0.032, 0.02), ((-0.03, 0.1, 0.055), (-0.035, 0.15, 0.075), (-0.01, 0.195, 0.085), 0.034, 0.022), ((0.04, 0.095, 0.03), (0.085, 0.13, 0.035), (0.135, 0.145, 0.02), 0.034, 0.022),
+                  ((0.0, 0.115, 0.01), (0.02, 0.17, 0.005), (0.055, 0.215, -0.01), 0.04, 0.026), ((-0.055, 0.085, 0.01), (-0.09, 0.125, 0.0), (-0.125, 0.155, -0.02), 0.034, 0.022), ((0.0, 0.1, -0.05), (-0.01, 0.155, -0.085), (0.0, 0.18, -0.14), 0.044, 0.028),
+                  ((0.06, 0.05, -0.04), (0.1, 0.07, -0.075), (0.13, 0.075, -0.12), 0.036, 0.022), ((-0.06, 0.05, -0.04), (-0.1, 0.065, -0.075), (-0.13, 0.065, -0.12), 0.036, 0.022), ((0.0, 0.04, -0.09), (0.0, 0.05, -0.14), (0.0, 0.03, -0.19), 0.044, 0.026)]
+        head.hair(hair, spikes)
+        for a, b, c, width, thick in spikes[:4]:   # the bright ends
+            a, b, c = np.array(a), np.array(b), np.array(c)
+            strand = head.lock(a, b, c, width * 1.05, thick * 1.08)
+            place, along = head.at(*(b * 0.45 + c * 0.55)), c - b
+            head.add([strand], tips, cuts=[plane(place, -along)], detail=0.0062, keep=0.16)
+        self.plate([head.block(0, 0.0, 0.034, 0.0925, 0.029, 0.08, round=0.024, taper=0.06)], "armor_dark", detail=0.008, keep=0.16)
+        self.add([head.block(0, 0.001, 0.04, 0.0885, 0.019, 0.0795, round=0.018, taper=0.1)], "glow_blue", detail=0.007, cuts=[head.plane(0, 0, 0.045, 0, 0, -1)], keep=0.16)
+        self.plate([tube("head", head.at(s * 0.08, 0.002, -0.002), head.at(s * 0.106, 0.002, -0.002), 0.032, 0.028, 0.008) for _, s in SIDES], "armor_lime", detail=0.008)
         ribs, neck = at["spine_03"], at["neck_01"]
-        self.add([tube("spine_03", neck + [0, -0.03, 0.005], neck + [0, 0.085, 0.03], 0.09, 0.083, 0.02)], "cloth_navy", cuts=[tube("spine_03", neck + [0, 0.04, 0.026], neck + [0, 0.12, 0.036], 0.071, 0.073, 0.004)])
-        self.add([tube("spine_03", neck + [0, 0.068, 0.026], neck + [0, 0.088, 0.031], 0.087, 0.086, 0.009)], "armor_lime", detail=0.008, cuts=[tube("spine_03", neck + [0, 0.04, 0.026], neck + [0, 0.12, 0.036], 0.071, 0.073, 0.004)])
-        self.plate([pebble("spine_03", ribs + [0, 0.02, 0.066], [0.118, 0.11, 0.052], (-3, 0, 0), 3.2)], "armor_dark")
-        self.add([block("spine_03", ribs + [0, 0.065, 0.114], [0.06, 0.008, 0.008], round=0.007)], "glow_blue", detail=0.006)
-        self.plate([pebble("spine_03", ribs + [0, 0.02, -0.12], [0.11, 0.125, 0.065])], "armor_dark")
-        self.add([block("spine_03", ribs + [0, 0.02, -0.181], [0.05, 0.01, 0.01], round=0.009)], "armor_lime", detail=0.007)
-        body.sleeves("cloth_navy", thick=1.08, end=1.3)
-        self.shoulder_caps("armor_dark", "armor_lime", 0.86, 0.026)
-        self.forearm_guards("armor_dark", "armor_lime", 0.94)
-        body.hands("leather_dark", thick=1.0)
-        body.trousers("cloth_black", thick=1.03, puff=0.012, end=1.8)
-        body.knee_pads("armor_dark", 1.05)
+        body.torso("cloth_navy", chest=1.08, waist=0.9, grow=0.006)
+        self.plate([block("spine_03", ribs + [0, 0.045, 0.02], [0.15, 0.1, 0.105], round=0.045, taper=-0.2)], "armor_white")
+        self.plate([block("spine_03", ribs + [0, -0.035, 0.03], [0.108, 0.02, 0.098], round=0.016)], "armor_lime")
+        # The scarf: a thick loop and two tails that fly out behind.
+        loop = [neck + [np.sin(a) * 0.118, 0.035 + np.cos(a) * -0.018, 0.018 + np.cos(a) * 0.105] for a in np.linspace(0, 2 * np.pi, 9)]
+        self.add([limb("spine_03", a, b, 0.05, 0.05) for a, b in zip(loop, loop[1:])], "scarf", melt=0.02, detail=0.011)
+        for x, drop, wide in ((0.05, 0.1, 0.052), (-0.055, 0.26, 0.048)):
+            stops = [neck + [x, 0.045, -0.11], neck + [x * 1.6, 0.02 - drop * 0.3, -0.25], neck + [x * 2.2, -0.04 - drop, -0.43], neck + [x * 3.2, -0.02 - drop * 1.5, -0.6]]
+            self.add([limb("spine_03", a, b, wide * ra, wide * rb, 0.42) for (a, b), (ra, rb) in zip(zip(stops, stops[1:]), ((0.7, 0.95), (0.95, 1.1), (1.1, 0.75)))], "scarf", melt=0.02, detail=0.011)
+        self.plate([block("spine_03", ribs + [0, -0.02, -0.13], [0.11, 0.1, 0.055], round=0.03)], "armor_dark")
+        self.add([block("spine_03", ribs + [0, -0.02, -0.183], [0.06, 0.012, 0.01], round=0.009)], "glow_blue", detail=0.007)
+        body.sleeves("cloth_navy", thick=1.1, end=1.35)
+        self.shoulder_caps("armor_white", "armor_lime", 1.08, 0.032)
+        self.forearm_guards("armor_white", "armor_lime", 1.18)
+        body.hands("armor_dark", thick=1.3)
+        body.trousers("cloth_navy", thick=0.98, end=1.8)
+        self.shin_guards("armor_white", "armor_lime", 1.02)
         for side, s in SIDES:
             hip, knee = at[f"thigh_{side}"], at[f"calf_{side}"]
-            body.pouch(f"thigh_{side}", hip * 0.55 + knee * 0.45 + [s * 0.092, 0, 0], [0.022, 0.062, 0.05], "cloth_grey", (0, 0, s * 3))
-        body.belt("leather_dark", "armor_lime", width=0.142, depth=0.115, height=0.04)
-        body.boots("armor_white", "armor_lime", thick=1.06, top=1.68, trim="armor_dark")
+            self.body.band(f"thigh_{side}", hip * 0.62 + knee * 0.38, hip * 0.56 + knee * 0.44, 0.096, "armor_dark")
+        body.pouch("thigh_r", at["thigh_r"] * 0.55 + at["calf_r"] * 0.45 + [-0.1, 0, 0], [0.026, 0.07, 0.055], "armor_dark", (0, 0, -3))
+        body.belt("armor_dark", "armor_lime", width=0.142, depth=0.122, height=0.045)
+        body.boots("armor_white", "armor_lime", thick=1.36, top=1.45, trim="armor_dark", toe_cap="armor_dark")
 
 
 class Robot(Character):

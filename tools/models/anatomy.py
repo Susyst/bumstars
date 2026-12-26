@@ -1,7 +1,7 @@
 """Body parts that several fighters share: arms, hands, trousers, boots and torso. Heads are in head.py."""
 import numpy as np
 
-from clay import ball, block, limb, pebble, plane, sculpt, tube
+from clay import ball, block, cloth, limb, pebble, plane, sculpt, tube
 
 SIDES = (("l", 1.0), ("r", -1.0))
 
@@ -18,7 +18,7 @@ class Sculptor:
 
     @property
     def skull(self):
-        """The middle of the head."""
+        """The middle of a robot's head."""
         return self.at["head"] + [0, 0.135, 0.02]
 
     # --- Arms ---
@@ -47,7 +47,7 @@ class Sculptor:
         """Shoulder, biceps, triceps and forearm, flowing into each other."""
         for side, s in SIDES:
             point, upper, lower = self.along_arm(side), f"upperarm_{side}", f"lowerarm_{side}"
-            self.add([limb(upper, point(0), point(1), 0.043 * thick, 0.036 * thick), ball(upper, point(0.1) + [0, 0.008 * thick, 0], [0.095, 0.058 * thick, 0.062 * thick], (0, 0, -s * 10)),
+            self.add([limb(upper, point(0), point(1), 0.043 * thick, 0.036 * thick), ball(upper, point(0.12) + [0, 0.012 * thick, 0], [0.11, 0.07 * thick, 0.072 * thick], (0, 0, -s * 10)),
                       ball(upper, point(0.55) + [0, 0, 0.014 * thick], [0.1, 0.041 * thick, 0.04 * thick]), ball(upper, point(0.5) - [0, 0.002, 0.016 * thick], [0.11, 0.041 * thick, 0.038 * thick]),
                       limb(lower, point(1), point(2), 0.037 * thick, 0.027 * thick), ball(lower, point(1.27), [0.11, 0.042 * thick, 0.043 * thick])], paint, melt=0.028 * thick, detail=0.01, keep=0.12)
 
@@ -90,39 +90,44 @@ class Sculptor:
         for side, s in SIDES:
             knee, ankle, toe = self.at[f"calf_{side}"], self.at[f"foot_{side}"], self.at[f"ball_{side}"]
             shin = knee + (ankle - knee) * (top - 1)
-            r = 0.056 * thick
+            r = 0.06 * thick
             calf, foot, front = f"calf_{side}", f"foot_{side}", f"ball_{side}"
             heel, tip = np.array([ankle[0], 0.066, ankle[2] - 0.004]), np.array([toe[0] + s * 0.004, 0.058, toe[2] + 0.02])
             self.add([limb(calf, shin, ankle + [0, 0.03, 0.002], r * 1.3, r), limb(foot, ankle + [0, 0.01, 0], heel, r, r), limb(foot, heel, tip, r * 0.98, r * 0.92), limb(front, tip, tip + [0, -0.008, 0.035], r * 0.93, r * 0.78)],
                      paint, melt=0.035, cuts=[plane([0, 0.024, 0], [0, -1, 0]), plane(shin, [0, 1, 0])])
             self.add([block(foot, [ankle[0], 0.02, ankle[2] + 0.03], [r * 1.0, 0.021, 0.1], round=0.02), block(front, [toe[0] + s * 0.004, 0.02, toe[2] + 0.022], [r * 1.02, 0.021, 0.08], round=0.02)], sole, melt=0.02, detail=0.009)
             if toe_cap:
-                self.add([pebble(front, [toe[0] + s * 0.004, 0.05, toe[2] + 0.05], [r * 1.0, 0.042, 0.052])], toe_cap, detail=0.009)
+                self.add([limb(front, tip + [0, 0.002, 0.004], tip + [0, -0.006, 0.037], r * 1.09, r * 0.95)], toe_cap, detail=0.009, cuts=[plane([0, 0.03, 0], [0, -1, 0]), plane(tip + [0, 0, 0.012], [0, 0.35, -1])])
             if trim:
                 self.band(calf, shin - [0, 0.026, 0], shin + [0, 0.008, 0], r * 1.42, trim)
 
     # --- Body ---
 
-    def torso(self, paint, chest=1.0, waist=1.0, low=0.0, high=1.0, grow=0.0, cuts=(), bust=0.0, shoulders=True, depth=1.0, muscles=False, neck_width=0.0):
-        """A broad chest over a narrower waist. low and high trim it: 0 is the hips, 1 the neck. muscles draws chest and stomach lightly."""
+    def torso(self, paint, chest=1.0, waist=1.0, low=0.0, high=1.0, grow=0.0, cuts=(), bust=0.0, shoulders=True, depth=1.0):
+        """A wedge: wide, flat-fronted ribs over a narrow waist. low and high trim it: 0 is the hips, 1 the neck."""
         pelvis, ribs, neck = self.at["pelvis"], self.at["spine_03"], self.at["neck_01"]
-        lumps = [ball("pelvis", pelvis + [0, 0.045, 0.012], [0.128 * waist, 0.1, 0.1 * waist]), ball("spine_01", self.at["spine_02"] + [0, 0, 0.006], [0.112 * waist, 0.14, 0.088 * waist * depth]),
-                 pebble("spine_03", ribs + [0, 0.045, 0.0], [0.158 * chest, 0.14, 0.1 * chest * depth], square=2.5)]
+        lumps = [ball("pelvis", pelvis + [0, 0.045, 0.012], [0.128 * waist, 0.1, 0.1 * waist]), ball("spine_01", self.at["spine_02"] + [0, 0, 0.006], [0.112 * waist, 0.14, 0.09 * waist * depth])]
         if bust:
-            lumps += [ball("spine_03", ribs + [s * 0.055, 0.02, 0.07], [0.058 * bust, 0.056 * bust, 0.048 * bust]) for _, s in SIDES]
+            lumps += [pebble("spine_03", ribs + [0, 0.045, 0.0], [0.15 * chest, 0.14, 0.1 * chest * depth], square=2.5), ball("spine_03", ribs + [0, 0.015, 0.05], [0.115 * bust, 0.06 * bust, 0.066 * bust])]
+        else:
+            lumps.append(block("spine_03", ribs + [0, 0.05, 0.004], [0.158 * chest, 0.13, 0.098 * chest * depth], round=0.07 * chest, taper=-0.2))
         if shoulders:
-            lumps += [limb(f"clavicle_{side}", neck + [s * 0.03, 0.012, 0.0], self.at[f"upperarm_{side}"] + [-s * 0.005, 0.004, 0], 0.045 * chest, 0.058 * chest) for side, s in SIDES]
-        if neck_width:
-            lumps.append(limb("neck_01", neck + [0, 0.0, 0.01], self.at["head"] + [0, 0.04, -0.004], neck_width * 1.15, neck_width))
-        shape = []
-        if muscles:
-            shape += [pebble("spine_03", ribs + [s * 0.075 * chest, 0.066, 0.07 * chest * depth], [0.072 * chest, 0.058 * chest, 0.038 * chest], (-8, s * 14, s * 8), 2.4) for _, s in SIDES]
-            shape += [ball("spine_02" if y > -0.1 else "spine_01", ribs + [s * 0.034 * waist, y, 0.077 * waist * depth], [0.033 * waist, 0.029, 0.022]) for _, s in SIDES for y in (-0.055, -0.11, -0.165)]
+            lumps += [limb(f"clavicle_{side}", neck + [s * 0.03, 0.012, 0.0], self.at[f"upperarm_{side}"] + [-s * 0.005, 0.01, 0], 0.045 * chest, 0.06 * chest) for side, s in SIDES]
         base, top = pelvis[1] - 0.05, neck[1] + 0.02
         trims = [plane([0, base + (top - base) * low, 0], [0, -1, 0])] if low > 0 else []
         if high < 1:
             trims.append(plane([0, base + (top - base) * high, 0], [0, 1, 0]))
-        self.add(lumps, paint, melt=0.05, grow=grow, cuts=[*trims, *cuts], features=shape, feature_melt=0.022)
+        self.add(lumps, paint, melt=0.045, grow=grow, cuts=[*trims, *cuts])
+
+    def cape(self, paint, lining, top_width, bottom_width, length, back=0.13, flare=0.2, wrap=0.07):
+        """Hangs from the shoulders and stands away from the legs, so that running doesn't push them through it."""
+        neck = self.at["neck_01"]
+        bones = ["spine_03", "spine_02", "spine_01", "pelvis"]
+        place = lambda t: neck + [0, 0.0 - length * t, -back - flare * t ** 1.6]
+        wide = lambda t: top_width + (bottom_width - top_width) * t
+        for colour, shift, slim in ((paint, 0.0, 1.0), (lining, 0.012, 0.96)):
+            pieces = [cloth(bone, place(i / 4) + [0, 0, shift], place((i + 1) / 4) - [0, 0.006 if i < 3 else 0, -shift], wide(i / 4) * slim, wide((i + 1) / 4) * slim, 0.009, wrap) for i, bone in enumerate(bones)]
+            self.add(pieces, colour, melt=0.01, detail=0.013, keep=0.14)
 
     def belt(self, paint, buckle, width=0.132, depth=0.106, height=0.062):
         c = self.at["pelvis"] + [0, height, 0.012]
