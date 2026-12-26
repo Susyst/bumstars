@@ -50,14 +50,17 @@ Online play will plug in as another controller, so fighters must only ever act o
 
 ## Art direction
 
-A bright futuristic city in a cartoon style, in the spirit of Smash Legends. Not chibi, not see-through neon.
+Comic-book heroes like Marvel Rivals in a bright futuristic city with colours like Smash Legends. Not chibi, not see-through neon, never grey or gloomy.
 
 - Every model is made by the recipes in `tools/models`. Don't add downloaded models.
 - Models carry their paint in the mesh, so one material (`Surfaces.painted()`) draws them all.
 - Each paint in `data/paints.json` names its surface (cloth, metal, skin...), which sets its shine, grain and wear.
-- Fighters are smooth and clean, with clear human features (jaw, cheekbones, nose). No sharp facets, scratches, grime, creases or stray bumps, but no toy-like bubbles either: few, large, flowing shapes.
-- Eyes, brows and lips are drawings laid on the skin (`Head._patch`), so they always follow the face.
-- Fighters stand out: strong silhouettes, dark outlines, saturated colours. Buildings stay pale and calm.
+- Fighters have heroic, exaggerated shapes: a large head with chunky hair (`Head.hair`), a wedge-shaped torso, big hands and boots, and one or two huge features each, such as a cape, scarf or gauntlet.
+- Chests are one flat-fronted wedge (`Sculptor.torso`). Two separate chest shapes read as breasts.
+- Faces are lively: large eyes, bold brows, a smirk or grin, a clear jaw. `ProudHead` keeps the chin up while animating.
+- Light is comic-style (`toon_light.gdshaderinc`): one firm edge between light and shadow, rich coloured shadows, ink outlines. No sharp facets, scratches or grime.
+- Eyes, brows and mouths are drawings laid on the skin (`Head._patch`), so they always follow the face.
+- Fighters stand out: strong silhouettes, dark outlines, saturated colours. Buildings stay pale and warm.
 
 ## Pitfalls
 
