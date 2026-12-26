@@ -28,4 +28,7 @@ export * from "./modes/hub.ts";
 export * from "./modes/places.ts";
 export * from "./maps/index.ts";
 export * from "./net/world_state.ts";
+export * from "./net/command_code.ts";
+export * from "./net/world_code.ts";
+export * from "./net/protocol.ts";
 export { DAY } from "./maps/map_builder.ts";

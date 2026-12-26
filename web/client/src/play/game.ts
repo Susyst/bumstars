@@ -14,7 +14,7 @@ const LONGEST_FRAME = 0.1;
 const RESULTS_DELAY = 1600;
 
 export interface GameParts extends Workshop {
-  icons: Icons; studio: Studio; store: HeroStore; settings: Settings; loading: { show(text: string): Promise<void>; hide(): void };
+  icons: Icons; studio: Studio; store: HeroStore; settings: Settings; loading: { show(text: string): Promise<void>; hide(): void; notice(text: string): void };
   openSession(place: string, hero: HeroProfile): Promise<Session>;
 }
 
@@ -58,6 +58,10 @@ export class Game {
     if (this.busy) return;
     if (!this.visit) {
       this.parts.studio.draw(seconds);
+      return;
+    }
+    if (this.visit.session.lost) {
+      this.disconnected();
       return;
     }
     this.visit.update(seconds);
@@ -119,6 +123,9 @@ export class Game {
       this.visit.onEvent = (event) => this.react(event);
       this.show(this.visit.hud.root);
       controls.active = true;
+    } catch (problem) {
+      console.warn("Could not travel:", problem);
+      loading.notice("That didn't work. Please try again.");
     } finally {
       this.busy = false;
       this.last = performance.now();
@@ -175,6 +182,11 @@ export class Game {
     this.visit.session.paused = false;
     this.parts.controls.active = true;
     this.parts.controls.lock();
+  }
+
+  private disconnected(): void {
+    this.quit();
+    this.parts.loading.notice("The connection to the server broke. Your character is saved.");
   }
 
   private quit(): void {

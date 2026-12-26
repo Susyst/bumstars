@@ -15,7 +15,15 @@ export const loadNavigation = init;
 
 /** Finds walking routes with Recast, the library that many big games use for this. */
 export class Navigation {
+  private static readonly made = new WeakMap<object, Navigation>();
   private readonly query?: NavMeshQuery;
+
+  /** Paths of a map are worked out once, because that takes a while. Crates come later and aren't part of them. */
+  static of(level: Level): Navigation {
+    let navigation = this.made.get(level.spec);
+    if (!navigation) this.made.set(level.spec, (navigation = new Navigation(level)));
+    return navigation;
+  }
 
   constructor(level: Level) {
     const triangles = new Triangles();

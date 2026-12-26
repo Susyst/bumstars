@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: "./",
     define: { __OFFLINE__: JSON.stringify(offline) },
-    server: { port: 5173, proxy: { "/api": "http://localhost:2567", "/rooms": { target: "ws://localhost:2567", ws: true, rewrite: (path: string) => path.replace(/^\/rooms/, "") } } },
+    server: { port: 5173, proxy: { "/api": "http://localhost:2567", "/rooms": { target: "http://localhost:2567", ws: true, rewrite: (path: string) => path.replace(/^\/rooms/, "") } } },
     build: {
       target: "es2022", chunkSizeWarningLimit: 5000,
       ...(offline ? { outDir: "dist-offline", assetsInlineLimit: 1e9, cssCodeSplit: false, rollupOptions: { output: { inlineDynamicImports: true } } } : {}),

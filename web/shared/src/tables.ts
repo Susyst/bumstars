@@ -27,7 +27,8 @@ export interface SkillInfo { name: string; branch: string; row: number; column: 
 export interface Branch { id: string; name: string; color: string }
 export interface GearKind { slot: Slot; name: string; stats: Bonuses; outfit?: string }
 export interface Rarity { name: string; color: string; strength: number; extras: number; weight: number; scrap: number }
-export type Slot = "weapon" | "armor" | "boots" | "charm";
+export const SLOTS = ["weapon", "armor", "boots", "charm"] as const;
+export type Slot = (typeof SLOTS)[number];
 export interface Paint { color: string; surface: string }
 
 const entries = <T>(file: object): Record<string, T> => {

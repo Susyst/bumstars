@@ -1,3 +1,4 @@
+import { BotController } from "../fight/controllers.ts";
 import type { Fighter } from "../fight/fighter.ts";
 import type { Match, Seat } from "../fight/match.ts";
 import type { MapSpec } from "../level/map_spec.ts";
@@ -16,6 +17,10 @@ export abstract class Mode {
   abstract objective(match: Match, seat: Seat): string;
   abstract fighterDied(match: Match, victim: Fighter, killer?: Fighter): void;
 
+  /** Only some areas let people in after the start. */
+  join(_match: Match, _seat: Seat): void { throw new Error("This match has already started"); }
+  /** A bot takes over, so that the others still have a match. */
+  leave(_match: Match, seat: Seat): void { if (seat.fighter) seat.fighter.controller = new BotController(); }
   step(_match: Match, _seconds: number): void {}
   /** Shown big at the top of the screen. */
   clock(_match: Match): string { return ""; }

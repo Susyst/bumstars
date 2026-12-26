@@ -6,6 +6,8 @@ export interface Session {
   readonly level: Level;
   readonly cards: Map<number, FighterCard>;
   readonly hero: HeroProfile;
+  /** The connection broke. */
+  readonly lost: boolean;
   /** Stops time where that's possible. */
   paused: boolean;
   /** Lets time pass with these orders and returns what to draw. */

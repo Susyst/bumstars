@@ -18,7 +18,14 @@ Needs Node 22 or newer.
 ```
 npm install
 npm run dev            # server on 2567, game on http://localhost:5173
+npm run build && npm start   # everything on http://localhost:2567, as on a real server
 npm run build:offline  # client/dist-offline/index.html, the whole game in one file
 ```
 
 `CLAUDE.md` explains how the code is put together.
+
+## Host it
+
+One Node process on one port (`PORT`, 2567 by default) serves the game, the API and the match rooms.
+Set `DATABASE_URL` to a PostgreSQL server. Without it, characters are kept in `server/.data` by PGlite.
+Players who enter the same gate within ten seconds of each other land in the same match. Bots fill the empty places.

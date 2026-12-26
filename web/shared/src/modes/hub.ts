@@ -32,6 +32,13 @@ export class Hub extends Mode {
     match.spawnSeat(seat, 0, match.random.pick(this.map.points.spawn));
   }
 
+  override join(match: Match, seat: Seat): void { this.enter(match, seat); }
+
+  override leave(match: Match, seat: Seat): void {
+    if (seat.fighter) match.remove(seat.fighter);
+    match.seats.delete(seat.id);
+  }
+
   /** Puts a player back in the same spot, with the gear, skills and looks they have now. */
   refresh(match: Match, seat: Seat): void {
     const before = seat.fighter!, { yaw } = before.body;
@@ -58,7 +65,7 @@ export class Hub extends Mode {
     const at = match.random.pick(this.map.points.robots), spread = () => match.random.between(-1, 1);
     const levels = [...match.seats.values()].map((seat) => seat.hero.level);
     match.emit({ type: "dust", at, size: 1 });
-    match.spawn(robotData(match.random.chance(ARCHER_CHANCE) ? "archer" : "scrapper", Math.min(...levels, 20)), ROBOTS_TEAM, vec(at.x + spread(), at.y, at.z + spread()), "#e0563f", new RobotController());
+    match.spawn(robotData(match.random.chance(ARCHER_CHANCE) ? "archer" : "scrapper", levels.length > 0 ? Math.min(...levels) : 1), ROBOTS_TEAM, vec(at.x + spread(), at.y, at.z + spread()), "#e0563f", new RobotController());
   }
 
   fighterDied(match: Match, victim: Fighter, killer?: Fighter): void {

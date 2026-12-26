@@ -122,8 +122,15 @@ export class HeroProfile {
   }
 
   static load(saved: Partial<SavedHero>): HeroProfile {
+    return new HeroProfile(String(saved.id ?? "hero"), cleanName(saved.name), cleanLook(saved.look), "energy_sword").restore(saved);
+  }
+
+  /** Takes over everything from a save, except who this is. */
+  restore(saved: Partial<SavedHero>): this {
     const number = (value: unknown, low: number, high: number) => Math.min(Math.max(Math.floor(Number(value) || 0), low), high);
-    const hero = new HeroProfile(String(saved.id ?? "hero"), cleanName(saved.name), cleanLook(saved.look), "energy_sword");
+    const hero = this;
+    hero.look = cleanLook(saved.look);
+    hero.worn = { weapon: hero.worn.weapon };
     hero.level = number(saved.level, 1, MAX_LEVEL);
     hero.xp = number(saved.xp, 0, 1e6);
     hero.scrap = number(saved.scrap, 0, 1e9);

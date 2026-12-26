@@ -41,13 +41,15 @@ export class Projectile {
   }
 }
 
+export const crateSolid = (place: Vec3): Box => new Box(place.x, place.z, place.y, place.y + CRATE_SIZE, CRATE_SIZE / 2, CRATE_SIZE / 2, 0);
+
 /** A supply crate that breaks open and drops power cubes. */
 export class Crate {
   readonly solid: Box;
   health = CRATE_HEALTH;
 
   constructor(readonly match: Match, readonly id: number, readonly place: Vec3) {
-    this.solid = new Box(place.x, place.z, place.y, place.y + CRATE_SIZE, CRATE_SIZE / 2, CRATE_SIZE / 2, 0);
+    this.solid = crateSolid(place);
   }
 
   get chest(): Vec3 { return vec(this.place.x, this.place.y + 0.8, this.place.z); }

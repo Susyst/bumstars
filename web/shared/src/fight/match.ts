@@ -16,14 +16,13 @@ export const PLAYER_COLOR = "#45d98a";
 
 /** One person in a match, with their hero, their body and what they earned so far. */
 export class Seat {
-  readonly controller = new PlayerController();
   fighter?: Fighter;
   xp = 0;
   scrap = 0;
   items: GearItem[] = [];
   finished = false;
 
-  constructor(readonly id: string, readonly hero: HeroProfile) {}
+  constructor(readonly id: string, readonly hero: HeroProfile, readonly controller: Controller = new PlayerController()) {}
 }
 
 /** One running area: a level, a mode with its rules, and everything alive in it. Runs the same on server and client. */
@@ -48,13 +47,24 @@ export class Match {
 
   constructor(readonly mode: Mode, readonly random = new Random()) {
     this.level = new Level(mode.map);
-    this.navigation = new Navigation(this.level);
+    this.navigation = Navigation.of(this.level);
     for (const piece of mode.map.pieces) if (piece.type === "crate") this.addCrate(vec(piece.x, piece.y, piece.z));
   }
 
   start(seats: Seat[]): void {
     for (const seat of seats) this.seats.set(seat.id, seat);
     this.mode.begin(this);
+  }
+
+  /** Someone comes in while the area is already running. */
+  join(seat: Seat): void {
+    this.seats.set(seat.id, seat);
+    this.mode.join(this, seat);
+  }
+
+  /** Someone goes away. */
+  leave(seat: Seat): void {
+    this.mode.leave(this, seat);
   }
 
   step(seconds = TICK): void {
