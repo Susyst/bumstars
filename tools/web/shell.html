@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$GODOT_PROJECT_NAME</title>
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #171a2e; color: #f4f8ff; font-family: "Russo One", "Arial Black", "Segoe UI", sans-serif; }
+#canvas { display: block; position: absolute; inset: 0; outline: none; }
+#cover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; text-align: center;
+	background: linear-gradient(#2b78e4, #8fd6fa 62%, #c4ccd9 62%, #8f9bb0); }
+h1 { margin: 0; font-size: clamp(44px, 11vw, 132px); font-style: italic; color: #ffd23f; -webkit-text-stroke: 0.06em #171a2e; paint-order: stroke fill; text-shadow: 0 0.07em 0 #171a2e; }
+button { font: inherit; font-size: 28px; padding: 14px 56px; color: #171a2e; background: #ffd23f; border: 4px solid #171a2e; border-radius: 14px; box-shadow: 0 6px 0 #171a2e; cursor: pointer; }
+button:hover, button:focus-visible { background: #ffe27a; }
+button:active { transform: translateY(4px); box-shadow: 0 2px 0 #171a2e; }
+#bar { width: min(420px, 70vw); height: 18px; border: 4px solid #171a2e; border-radius: 12px; background: #f4f8ff; overflow: hidden; }
+#fill { height: 100%; width: 0; background: #45d98a; }
+p { margin: 0 24px; max-width: 640px; line-height: 1.6; color: #171a2e; }
+[hidden] { display: none !important; }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="cover">
+	<h1>BUMSTARS</h1>
+	<button id="play">Play</button>
+	<div id="bar" hidden><div id="fill"></div></div>
+	<p id="note">WASD to move, mouse to aim, click to attack, Q for your super, Shift to dodge. Esc frees the mouse.</p>
+</div>
+<!--EMBEDDED_FILES-->
+<script src="$GODOT_URL"></script>
+<script>
+const config = $GODOT_CONFIG;
+const show = (id, visible) => { document.getElementById(id).hidden = !visible; };
+const fail = (message) => { show('cover', true); show('bar', false); document.getElementById('note').textContent = message; };
+
+// The game starts on a click, because browsers only allow sound and mouse capture after one.
+document.getElementById('play').addEventListener('click', () => {
+	const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+	if (missing.length) {
+		fail('This browser is missing: ' + missing.join(', '));
+		return;
+	}
+	show('play', false);
+	show('bar', true);
+	new Engine(config).startGame({
+		onProgress: (done, total) => { document.getElementById('fill').style.width = total ? `${100 * done / total}%` : '50%'; },
+	}).then(() => show('cover', false), (error) => fail('Could not start: ' + (error.message || error)));
+});
+</script>
+</body>
+</html>
